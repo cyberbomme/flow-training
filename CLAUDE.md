@@ -63,6 +63,9 @@ Statische PWA (Vanilla JS, kein Build), primär fürs iPhone, gehostet auf GitHu
 - Beispielpläne als Vorlagen in `js/templates.js` (Kurzform ex/ss/rest). „Übernehmen“ kopiert mit neuen IDs, Herkunft in `plan.tpl`.
   Sechs Vorlagen `tpl-studio-*` stammen aus den Studio-Workouts der Besitzerin (2026-11-19): 2 Runden Aufwärmen + Supersets aus zwei Übungen à 3 Runden,
   Übungen auf Schwerpunkte verteilt (Power, Beine & Po, Oberkörper, Schlingentrainer, Core, Hantel-Komplexe), damit sich die Pläne kaum wiederholen.
+- Vorlagen `tpl-video-*` nach YouTube-Videos (MadFit Core 2026-11-25; Mady Morrison Yoga 2026-12-01). Ein Video mit Kraft- und Dehnteil
+  wird in zwei Vorlagen geteilt („Yoga Flow Kraft“ / „Yoga Flow Dehnen“). `ankommen-sitz` und `endentspannung` haben `t: {}`
+  und werden nie automatisch nach dem Krafttraining gewählt.
 - Plan-Items: `ex` | `rest` | `group` (Superset: `rounds`, `rest` nach jeder Runde, `items` = Übungen). Logik in `js/planedit.js`.
 - Superset-Regeln (vom Besitzer festgelegt): keine Pause zwischen den Übungen, beliebig viele Übungen, eine Rundenzahl für alle.
 - Plan-Editor: Optik „Zeilen“ (Konzept A), Aufbau „Aufklappen“ (Konzept C). Griff ziehen = sortieren,

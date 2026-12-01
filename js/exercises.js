@@ -38,6 +38,15 @@ const T_WALL2 = { ...turned({ ...T_WALL, h: [51, 50], sL: [40, 50], sR: [62, 50]
 const T_PLANK = { h: [50, 14], sL: [42, 27], sR: [58, 27], pL: [45, 54], pR: [55, 54], kL: [45, 73], kR: [55, 73], aL: [45, 92], aR: [55, 92], eL: [38, 27], wL: [36, 22], eR: [62, 27], wR: [64, 22], nose: 0 };
 const T_CRUNCH = { ...T_LIE, h: [50, 21], sL: [42, 32], sR: [58, 32], kL: [47, 65], kR: [53, 65], aL: [47, 76], aR: [53, 76], eL: [38, 42], wL: [47, 41], eR: [62, 42], wR: [53, 41] };
 const T_CRUNCH_R = { ...T_CRUNCH, h: [54, 27], sL: [46, 35], sR: [60, 40], eL: [56, 46], wL: [64, 57], eR: [67, 50], wR: [70, 62] };
+// Sitz und Liegen für die Yoga-Dehnungen (Videos von Mady Morrison, 2026-12-01)
+const SIT = { hp: [46, 86], tr: 0, hd: 0, th: 80, sh: 262, th2: 84, sh2: 268, w: [64, 80], wb: 1, w2: [62, 81], wb2: 1 };
+const F_SIT = { h: [50, 33], sL: [42, 46], sR: [58, 46], pL: [45, 75], pR: [55, 75], kL: [29, 78], kR: [71, 78], aL: [56, 85], aR: [44, 85],
+  eL: [36, 60], wL: [31, 74], eR: [64, 60], wR: [69, 74] };
+const T_SIT = { h: [50, 52], sL: [38, 52], sR: [62, 52], pL: [44, 53], pR: [56, 53], kL: [31, 36], kR: [69, 36], aL: [56, 44], aR: [44, 44],
+  eL: [34, 41], wL: [32, 34], eR: [66, 41], wR: [68, 34], nose: 0 };
+const T_FLAT = { ...T_LIE, ...T_ARMS, kL: [47, 73], kR: [53, 73], aL: [47, 92], aR: [53, 92] };
+const ALL4 = { hp: [40, 70], tr: 82, hd: 90, th: 180, sh: 270, w: [66, 90], w2: [65, 90] };
+const LIE = { hp: [56, 85], tr: 270, hd: 270, th: 90, sh: 90, ua: 90, fa: 90 };
 // Side Shuffle von vorn: c = Körpermitte, l/r = Füße, yl/yr = Höhe der Füße
 const shuffle = (c, l, r, yl = 90, yr = 90, via = true) => ({ via, h: [c, 25], sL: [c - 8, 36], sR: [c + 8, 36], pL: [c - 4, 62], pR: [c + 4, 62],
   kL: [(l + c - 4) / 2 - 5, (yl + 62) / 2], kR: [(r + c + 4) / 2 + 5, (yr + 62) / 2], aL: [l, yl], aR: [r, yr], eL: [c - 14, 47], wL: [c - 5, 42], eR: [c + 14, 47], wR: [c + 5, 42] });
@@ -1154,6 +1163,58 @@ export const EXERCISES = [
     ],
   },
 
+  // ── Aus dem Yoga-Ganzkörper-Flow von Mady Morrison (2026-12-01) ──
+  {
+    id: 'yoga-vinyasa', name: 'Vinyasa (Planke bis Hund)', equip: [], muscles: 'Brust · Trizeps · Schultern · Rumpf', mode: 'reps',
+    how: 'Herabschauender Hund. Nach vorn in die Planke rollen, Schultern über den Händen. Körper als Brett langsam absenken, Ellbogen eng am Körper, Knie dürfen dabei am Boden sein. Die Arme strecken, Brust nach vorn und oben in den aufschauenden Hund oder die Kobra. Zehen umstellen und das Gesäß zurück in den herabschauenden Hund schieben.',
+    cues: ['Bauch fest, die Hüfte hängt in der Planke nicht durch.', 'Im aufschauenden Hund die Schultern weg von den Ohren.', 'Leichter: über die Knie ablegen und die kleine Kobra nehmen.'],
+    seq: [0, 1, 2, 3], key: 2, dur: [1, 1.2, 1, 1.4],
+    poses: [
+      { hp: [36, 53], tr: 128, hd: 150, a: [18, 90], w: [76, 90], w2: [76, 90] },
+      { hp: [50.7, 74.1], tr: 67, a: [18, 90], w: [76, 90], w2: [76, 90] },
+      { hp: [53, 85], tr: 82, hd: 85, a: [18, 90], w: [76, 90], w2: [76, 90] },
+      { hp: [54, 84], tr: 40, hd: 20, a: [18, 90], w: [76, 90], w2: [76, 90] },
+    ],
+  },
+  {
+    id: 'stuhl-zehenspitzen', name: 'Stuhl mit Zehenspitzen', equip: [], muscles: 'Oberschenkel · Gesäß · Wade · Schultern', mode: 'time',
+    how: 'Füße hüftbreit, Knie beugen und das Gesäß nach hinten setzen wie auf einen Stuhl, Arme neben den Ohren nach oben. Mit dem Ausatmen auf die Zehenspitzen kommen und die Arme lang nach hinten ziehen. Mit dem Einatmen die Fersen senken und die Arme wieder heben. Zum Schluss auf den Zehen bleiben, Arme oben, und halten.',
+    cues: ['Knie bleiben hinter den Zehen.', 'Bauch leicht fest, kein Hohlkreuz.', 'Leichter: Fersen am Boden lassen.'],
+    poses: [
+      { hp: [42, 64], tr: 25, hd: 15, a: [52, 90], ua: 20, fa: 20 },
+      { hp: [46, 61], tr: 15, hd: 5, a: [54, 87], fd: 125, ua: 238, fa: 245 },
+    ],
+  },
+  {
+    id: 'knie-zur-nase', name: 'Dreibeiniger Hund, Knie zur Nase', equip: [], muscles: 'Rumpf · Schultern · Hüftbeuger', mode: 'reps', side: true,
+    how: 'Herabschauender Hund. Ein Bein lang nach hinten und oben heben. Mit dem Ausatmen nach vorn in die Planke kommen und das Knie Richtung Nase ziehen, mit dem Einatmen das Bein wieder nach hinten oben strecken. Im Wechsel das Knie auch zum gleichen und zum gegenüberliegenden Oberarm führen. Danach die Seite wechseln.',
+    cues: ['Schultern über die Hände schieben, wenn das Knie kommt.', 'Rücken rund machen und den Bauch einziehen.'],
+    view: '-10 -8 112 112',
+    poses: [
+      { hp: [37, 53], tr: 128, hd: 150, th: 292, sh: 288, a2: [18, 90], w: [76, 90], w2: [76, 90] },
+      { hp: [50.7, 72], tr: 70, hd: 100, th: 95, sh: 245, a2: [18, 90], w: [76, 90], w2: [76, 90] },
+    ],
+  },
+  {
+    id: 'krieger-zwei-umgekehrt', name: 'Krieger II & umgekehrter Krieger', equip: [], muscles: 'Oberschenkel · Gesäß · Seitliche Rumpfmuskulatur · Schultern', mode: 'time', side: true,
+    how: 'Weiter Schritt, vorderer Fuß zeigt nach vorn, hinterer Fuß quer. Vorderes Knie über dem Fußgelenk beugen, Arme auf Schulterhöhe ausbreiten, Blick über die vordere Hand: Krieger II. Mit dem Ausatmen den vorderen Arm nach oben und hinten führen und den Oberkörper zurücklehnen, die hintere Hand gleitet am hinteren Bein hinab. Mit dem Einatmen zurück in den Krieger II. Das vordere Knie bleibt die ganze Zeit gebeugt. Danach die Seite wechseln.',
+    cues: ['Vorderes Knie zeigt in Richtung der Zehen.', 'Schultern locker, Brustkorb lang.'],
+    cam: 'front',
+    poses: [
+      { h: [50, 21], sL: [42, 33], sR: [58, 33], pL: [46, 60], pR: [54, 60], kL: [36, 75], kR: [70, 67], aL: [26, 90], aR: [74, 90], eL: [29, 33], wL: [16, 33], eR: [71, 33], wR: [84, 33] },
+      { h: [36.3, 22.4], sL: [33.3, 37.3], sR: [48.3, 31.9], pL: [46, 60], pR: [54, 60], kL: [36, 75], kR: [70, 67], aL: [26, 90], aR: [74, 90], eL: [28, 50], wL: [38, 62], eR: [46, 18], wR: [40, 6] },
+    ],
+  },
+  {
+    id: 'unterarmstuetz-knie', name: 'Unterarmstütz, Knie zur Nase', equip: [], muscles: 'Rumpf · Hüftbeuger · Schultern', mode: 'reps', side: true,
+    how: 'Unterarmstütz, Ellbogen unter den Schultern, Körper parallel zum Boden. Einen Fuß etwas anheben, mit dem Ausatmen das Knie Richtung Nase ziehen und mit dem Einatmen das Bein wieder strecken. Im Wechsel das Knie auch zum gleichen und zum gegenüberliegenden Oberarm führen. Danach die Seite wechseln.',
+    cues: ['Rücken beim Knieziehen rund machen.', 'Leichter: nur den Unterarmstütz halten.'],
+    poses: [
+      { hp: [46.8, 80.6], tr: 76.4, th: 262, sh: 262, a2: [8, 90], ua: 180, fa: 90 },
+      { hp: [47.5, 77], tr: 72, hd: 100, th: 92, sh: 240, a2: [8, 90], ua: 180, fa: 90 },
+    ],
+  },
+
   // ── Dehnen ─────────────────────────────────────────────────
   // kind: 'stretch' = Dehnübung (gehalten, ohne Verlauf). pos = Ausgangslage für eine ruhige Reihenfolge
   // (stand → knie → bauch → sitz → ruecken). t = Zielmuskeln mit Gewicht, Schlüssel siehe STRETCH_TARGETS.
@@ -1368,6 +1429,242 @@ export const EXERCISES = [
     from: { th: 30, sh: 150, w: null, w2: null, ua: 90, fa: 90, ua2: 90, fa2: 90 },
     poses: [{ hp: [56, 84], tr: 270, hd: 270, th: 328, sh: 65, w: [45, 68], w2: [46, 69] }],
   },
+
+  // ── Yoga-Dehnungen aus sechs Videos von Mady Morrison (2026-12-01) ──
+  // t: {} = wird nie automatisch nach dem Krafttraining gewählt (Ankommen, Endentspannung).
+  {
+    id: 'ankommen-sitz', name: 'Ankommen im Sitz', kind: 'stretch', dynamic: true, pos: 'sitz', equip: [], muscles: 'Nacken · Schultern', mode: 'time',
+    t: {},
+    how: 'Im Schneidersitz aufrecht sitzen, gern erhöht auf einer gefalteten Decke, Hände auf den Knien. Augen schließen und ruhig durch die Nase atmen. Mit dem Einatmen die Schultern zu den Ohren ziehen, kurz halten und mit dem Ausatmen fallen lassen. Danach einfach weiteratmen und ankommen.',
+    cues: ['Scheitel strebt nach oben, Steißbein nach unten.', 'Gesicht und Kiefer locker lassen.'],
+    cam: 'front',
+    poses: [F_SIT, { ...F_SIT, h: [50, 30], sL: [42, 42], sR: [58, 42], eL: [36, 57] , eR: [64, 57] }],
+  },
+  {
+    id: 'sufi-kreise', name: 'Rumpfkreisen im Sitz', kind: 'stretch', dynamic: true, pos: 'sitz', equip: [], muscles: 'Rücken · Unterer Rücken · Seitliche Rumpfmuskulatur', mode: 'time',
+    t: { ruecken: 0.6, uruecken: 0.7, seitrumpf: 0.3 },
+    how: 'Im Schneidersitz, Hände auf den Knien. Den Oberkörper in großen Kreisen um die eigene Achse bewegen: vorn ins leichte Hohlkreuz, hinten in den runden Rücken. Kopf und Nacken dürfen mitgehen. Nach der Hälfte der Zeit die Richtung wechseln.',
+    cues: ['Klein beginnen und die Kreise allmählich größer werden lassen.', 'Fließend und im eigenen Atemrhythmus bewegen.'],
+    poses: [
+      { ...SIT, tr: 22, hd: 15 },
+      { ...SIT, tr: 342, hd: 25 },
+    ],
+  },
+  {
+    id: 'katze-kuh-sitz', name: 'Katze-Kuh im Sitz', kind: 'stretch', dynamic: true, pos: 'sitz', equip: [], muscles: 'Rücken · Oberer Rücken · Nacken', mode: 'time',
+    t: { ruecken: 0.7, oruecken: 0.6 },
+    how: 'Im Schneidersitz, Hände auf den Knien. Mit dem Einatmen das Brustbein nach vorn schieben und den Blick leicht heben. Mit dem Ausatmen den Rücken rund machen, Kinn zur Brust, die Arme ziehen dabei sanft an den Knien. Langsam im Atemrhythmus wechseln.',
+    cues: ['Die Bewegung beginnt im Becken.', 'Schultern bleiben weg von den Ohren.'],
+    poses: [
+      { ...SIT, tr: 6, hd: 345 },
+      { ...SIT, hp: [44, 86], tr: 345, hd: 50 },
+    ],
+  },
+  {
+    id: 'drehsitz', name: 'Drehung im Sitz', kind: 'stretch', pos: 'sitz', equip: [], muscles: 'Seitliche Rumpfmuskulatur · Rücken', mode: 'time', side: true,
+    t: { seitrumpf: 1, ruecken: 0.5, oruecken: 0.3 },
+    how: 'Im Schneidersitz aufrichten. Mit dem Ausatmen den Oberkörper zu einer Seite drehen, die gegenüberliegende Hand auf das Knie, die andere Hand hinter dem Gesäß aufstellen. Mit jedem Einatmen etwas größer werden, mit jedem Ausatmen ein wenig weiter drehen, und halten. Zur Mitte zurück und die Seite wechseln.',
+    cues: ['Die Drehung kommt aus dem Brustkorb, der Kopf folgt zuletzt.', 'Beide Sitzbeinhöcker bleiben am Boden.'],
+    cam: 'top',
+    poses: [
+      T_SIT,
+      { ...T_SIT, sL: [42.3, 42.8], sR: [57.7, 61.2], eL: [55, 38], wL: [67, 37], eR: [62, 72], wR: [60, 82], nose: 50 },
+    ],
+  },
+  {
+    id: 'seitdehnung-sitz', name: 'Seitdehnung im Sitz', kind: 'stretch', pos: 'sitz', equip: [], muscles: 'Seitliche Rumpfmuskulatur · Rücken · Schultern', mode: 'time', side: true,
+    t: { seitrumpf: 1, ruecken: 0.4, schulter: 0.3 },
+    how: 'Im Schneidersitz oder in der Meerjungfrau sitzen, eine Hand seitlich neben dir aufsetzen. Den anderen Arm nach oben strecken und in einem Bogen über den Kopf zur Seite der aufgesetzten Hand sinken lassen, und halten. Langsam aufrichten und die Seite wechseln.',
+    cues: ['Brust bleibt offen, nicht nach vorn einknicken.', 'Gegenüberliegende Gesäßhälfte bleibt am Boden.'],
+    cam: 'front',
+    poses: [
+      { ...F_SIT, eL: [40, 32], wL: [40, 19] },
+      { ...F_SIT, h: [64.4, 35.5], sL: [52.4, 45], sR: [67.4, 50.4], eL: [57, 32], wL: [67, 23], eR: [72, 63], wR: [76, 76] },
+    ],
+  },
+  {
+    id: 'adlerarme', name: 'Adlerarme', kind: 'stretch', pos: 'sitz', equip: [], muscles: 'Schultern · Oberer Rücken', mode: 'time', side: true,
+    t: { schulter: 1, oruecken: 0.8 },
+    how: 'Aufrecht sitzen, die Arme vor der Brust überkreuzen, ein Ellbogen liegt im anderen. Unterarme aufrichten und die Handflächen oder Handrücken aneinanderlegen. Ellbogen auf Schulterhöhe anheben, leicht nach vorn schieben und halten. Lösen und die Seite wechseln, der andere Arm liegt oben.',
+    cues: ['Schultern sinken weg von den Ohren.', 'Zwischen die Schulterblätter atmen.', 'Leichter: die Hände auf die Schultern legen.'],
+    cam: 'front',
+    poses: [
+      F_SIT,
+      { ...F_SIT, eL: [48, 48], wL: [52, 36], eR: [52, 50], wR: [48, 37] },
+    ],
+  },
+  {
+    id: 'nacken-seitlich', name: 'Nacken seitlich', kind: 'stretch', pos: 'sitz', equip: [], muscles: 'Nacken · Schultern', mode: 'time', side: true,
+    t: { schulter: 0.6, oruecken: 0.4 },
+    how: 'Aufrecht sitzen oder stehen. Ein Ohr langsam zur Schulter sinken lassen. Die gegenüberliegende Hand hinter den Rücken legen, die andere Hand sanft auf den Kopf, und halten. Kopf langsam aufrichten und die Seite wechseln.',
+    cues: ['Die Hand gibt nur ihr Gewicht dazu, nicht ziehen.', 'Die freie Schulter bleibt tief.'],
+    cam: 'front',
+    poses: [
+      F_SIT,
+      { ...F_SIT, h: [55.5, 34.2], eR: [68, 36], wR: [56, 28], eL: [40, 58], wL: [45, 67] },
+    ],
+  },
+  {
+    id: 'schulteroeffner-sitz', name: 'Schulteröffner im Sitz', kind: 'stretch', pos: 'sitz', equip: [], muscles: 'Brust · Schultern · Bizeps', mode: 'time',
+    t: { brust: 1, schulter: 0.7, bizeps: 0.3 },
+    how: 'Füße vor dir aufstellen, Hände hinter dem Gesäß aufsetzen, Finger zeigen zum Gesäß. Arme gestreckt lassen und das Gesäß langsam nach vorn Richtung Fersen schieben, bis Schultern und Brust sich öffnen, und halten. Zum Lösen das Gesäß wieder zu den Händen setzen.',
+    cues: ['Brustbein hebt sich.', 'Ellbogen nicht durchdrücken.', 'Wer mag, lässt das Kinn Richtung Brust sinken.'],
+    from: { hp: [50, 86], tr: 345 },
+    poses: [{ hp: [57, 86], tr: 335, hd: 0, a: [77, 90], w: [36, 86], w2: [37, 86] }],
+  },
+  {
+    id: 'kopf-knie', name: 'Vorbeuge über ein Bein', kind: 'stretch', pos: 'sitz', equip: [], muscles: 'Hintere Oberschenkel · Unterer Rücken', mode: 'time', side: true,
+    t: { hamstring: 1, uruecken: 0.6, ruecken: 0.3 },
+    how: 'Im Sitz ein Bein lang nach vorn strecken, den anderen Fuß an die Innenseite des Oberschenkels legen. Arme heben, aus der Hüfte über das gestreckte Bein nach vorn neigen, Hände Richtung Fuß, und halten. Langsam aufrichten und die Seite wechseln.',
+    cues: ['Rücken lang lassen, die Tiefe ist nebensächlich.', 'Fuß des gestreckten Beins zeigt nach oben.', 'Knie darf leicht gebeugt sein.'],
+    from: { tr: 8, hd: 5, w: null, w2: null, ua: 20, fa: 15, ua2: 20, fa2: 15 },
+    poses: [{ hp: [32, 86], tr: 55, hd: 70, th: 90, sh: 90, th2: 96, sh2: 264, w: [64, 82], w2: [65, 83] }],
+  },
+  {
+    id: 'welpe', name: 'Welpenhaltung', kind: 'stretch', pos: 'knie', equip: [], muscles: 'Schultern · Rücken · Brust', mode: 'time',
+    t: { schulter: 1, oruecken: 0.6, ruecken: 0.5, brust: 0.4 },
+    how: 'Vierfüßlerstand, Hüfte bleibt über den Knien. Die Hände weit nach vorn wandern lassen und die Brust Richtung Boden sinken lassen, Stirn ablegen, und halten. Zum Lösen die Hände zurückholen.',
+    cues: ['Arme lang, Ellbogen vom Boden lösen.', 'Kein starkes Hohlkreuz, Bauch leicht fest.'],
+    from: ALL4,
+    poses: [{ hp: [36, 70], tr: 105, hd: 125, th: 180, sh: 270, w: [88, 89], w2: [87, 89] }],
+  },
+  {
+    id: 'faden-einfaedeln', name: 'Faden einfädeln', kind: 'stretch', pos: 'knie', equip: [], muscles: 'Oberer Rücken · Schultern', mode: 'time', side: true,
+    t: { oruecken: 1, schulter: 0.8, ruecken: 0.4 },
+    how: 'Vierfüßlerstand, Knie etwas weiter auseinander. Einen Arm nach oben öffnen, der Blick folgt. Den Arm unter dem Körper zur anderen Seite durchfädeln, dreimal im Atemrhythmus. Dann Schulter und Schläfe ablegen und für einige Atemzüge halten. Wieder öffnen und die Seite wechseln.',
+    cues: ['Hüfte bleibt über den Knien.', 'Die aufgestellte Hand hilft, das Gewicht zu verteilen.'],
+    poses: [
+      { ...ALL4, w: null, ua: 0, fa: 0, hd: 30 },
+      { hp: [40, 69], tr: 115, hd: 135, th: 180, sh: 270, ua: 180, fa: 175, w2: [70, 89] },
+    ],
+  },
+  {
+    id: 'ausfallschritt-armkreis', name: 'Tiefer Ausfallschritt mit Armkreisen', kind: 'stretch', dynamic: true, pos: 'knie', equip: [], muscles: 'Hüftbeuger · Oberschenkel · Brust · Schultern', mode: 'time', side: true,
+    t: { hueftbeuger: 1, quad: 0.4, brust: 0.4, schulter: 0.3 },
+    how: 'Aus dem herabschauenden Hund einen großen Schritt nach vorn zwischen die Hände, hinteres Knie und Fußrücken ablegen. Die Hand auf der Seite des vorderen Beins mit dem Einatmen über vorn nach oben kreisen und zur Seite öffnen, mit dem Ausatmen über hinten zurück zum Boden. Mehrmals im Atemrhythmus, danach die Seite wechseln.',
+    cues: ['Hüfte sinkt nach vorn unten.', 'Blick folgt der Hand.', 'Angenehmer: Kissen unter das hintere Knie.'],
+    poses: [
+      { hp: [44, 73], tr: 65, hd: 80, a: [70, 90], th2: 215, sh2: 268, w: [64, 88], w2: [66, 88] },
+      { hp: [44, 73], tr: 58, hd: 20, a: [70, 90], th2: 215, sh2: 268, ua: 0, fa: 0, w2: [66, 88] },
+    ],
+  },
+  {
+    id: 'eidechse', name: 'Eidechse', kind: 'stretch', pos: 'knie', equip: [], muscles: 'Hüftbeuger · Adduktoren · Gesäß · Oberschenkel', mode: 'time', side: true,
+    t: { hueftbeuger: 1, adduktoren: 0.7, gesaess: 0.5, quad: 0.3 },
+    how: 'Tiefer Ausfallschritt, hinteres Knie am Boden. Den vorderen Fuß zur Außenkante der Matte setzen, beide Hände innen neben den Fuß. Brustbein nach vorn schieben und halten. Wer mehr möchte, legt die Unterarme auf den Boden oder einen Block. Zum Lösen die Hände zurückwandern lassen und die Seite wechseln.',
+    cues: ['Vorderes Knie bleibt über dem Fußgelenk.', 'Aktiv bleiben, nicht in die Haltung fallen lassen.'],
+    from: { tr: 55, hd: 70, ua: 175, fa: 175 },
+    poses: [{ hp: [42, 76], tr: 85, hd: 95, a: [74, 90], th2: 225, sh2: 268, ua: 180, fa: 90 }],
+  },
+  {
+    id: 'fersensitz-zehen', name: 'Zehen und Handgelenke im Fersensitz', kind: 'stretch', pos: 'knie', equip: [], muscles: 'Unterarm · Wade', mode: 'time', side: true,
+    t: { unterarm: 1, wade: 0.3 },
+    how: 'Im Fersensitz alle Zehen aufstellen und auf die Fersen setzen. Einen Arm nach vorn strecken, Handfläche zeigt nach vorn, Finger nach unten. Mit der anderen Hand die Finger sanft zu dir ziehen und halten. Danach den Arm wechseln.',
+    cues: ['Auch die kleinen Zehen sind umgestellt.', 'Wird es in den Zehen zu viel, kurz auf die Knie kommen.'],
+    from: { ua: 180, fa: 180, w2: null, ua2: 180, fa2: 180 },
+    poses: [{ hp: [44, 82], tr: 0, th: 100, sh: 272, fd: 180, ua: 90, fa: 92, w2: [70, 58] }],
+  },
+  {
+    id: 'heuschrecke', name: 'Heuschrecke', kind: 'stretch', pos: 'bauch', equip: [], muscles: 'Brust · Schultern · Rücken', mode: 'time',
+    t: { brust: 0.8, schulter: 0.6, rumpf: 0.3 },
+    how: 'Bauchlage, Hände hinter dem unteren Rücken verschränken. Mit dem Einatmen den Oberkörper anheben und die verschränkten Hände nach hinten über das Gesäß ziehen, und halten. Mit dem Ausatmen lang ablegen, Stirn zum Boden.',
+    cues: ['Nacken lang, Blick zum Boden.', 'Schambein und Fußrücken drücken in den Boden.'],
+    from: { tr: 88, hd: 92, ua: 268, fa: 268 },
+    poses: [{ hp: [40, 86], tr: 72, hd: 75, th: 270, sh: 270, ua: 282, fa: 286 }],
+  },
+  {
+    id: 'halber-frosch', name: 'Halber Frosch in Bauchlage', kind: 'stretch', pos: 'bauch', equip: [], muscles: 'Adduktoren · Hüftbeuger · Gesäß', mode: 'time', side: true,
+    t: { adduktoren: 1, hueftbeuger: 0.6, gesaess: 0.5 },
+    how: 'Bauchlage, die Unterarme unter der Stirn übereinanderlegen. Ein Knie seitlich am Boden entlang bis auf Hüfthöhe heranziehen, das Bein bleibt angewinkelt, und halten. Bein lang machen und die Seite wechseln.',
+    cues: ['Becken bleibt am Boden.', 'Nur so weit heranziehen, wie es in der Leiste angenehm ist.'],
+    cam: 'top',
+    from: { kR: [53, 73], aR: [53, 92] },
+    poses: [{ ...T_LIE, eL: [33, 22], wL: [53, 14], eR: [67, 22], wR: [47, 14], kL: [47, 73], aL: [47, 92], kR: [72, 52], aR: [68, 72] }],
+  },
+  {
+    id: 'bauchlage-drehung', name: 'Schulterdrehung in Bauchlage', kind: 'stretch', pos: 'bauch', equip: [], muscles: 'Brust · Schultern · Oberer Rücken', mode: 'time', side: true,
+    t: { brust: 1, schulter: 0.8, oruecken: 0.3 },
+    how: 'Bauchlage, einen Arm auf Schulterhöhe gestreckt zur Seite legen, Kopf auf diese Seite drehen. Die andere Hand neben der Brust aufsetzen und dich langsam auf die Seite des gestreckten Arms rollen. Den oberen Fuß hinter dir aufstellen, und halten. Zur Mitte zurück und die Seite wechseln.',
+    cues: ['Nur so weit rollen, wie es in der Schulter angenehm ist.', 'Ruhig weiteratmen, Kiefer locker.'],
+    cam: 'top',
+    poses: [
+      { ...T_FLAT, eR: [62, 36], wR: [61, 44] },
+      { ...T_FLAT, sL: [44, 28], sR: [54, 30], pL: [46, 54], pR: [54, 56], eR: [64, 38], wR: [62, 46], kR: [66, 62], aR: [62, 79], nose: 270 },
+    ],
+  },
+  {
+    id: 'knie-kreisen', name: 'Knie kreisen in Rückenlage', kind: 'stretch', dynamic: true, pos: 'ruecken', equip: [], muscles: 'Unterer Rücken · Gesäß', mode: 'time',
+    t: { uruecken: 1, gesaess: 0.3 },
+    how: 'Rückenlage, beide Knie zur Brust ziehen, Hände auf den Knien. Mit den Knien langsam Kreise ziehen, der untere Rücken wird dabei sanft massiert. Nach der Hälfte der Zeit die Richtung wechseln.',
+    cues: ['Kopf und Schultern bleiben entspannt am Boden.', 'Kleine, ruhige Kreise.'],
+    poses: [
+      { hp: [56, 84], tr: 270, hd: 270, th: 318, sh: 58, w: [44, 66], w2: [45, 67] },
+      { hp: [56, 84], tr: 270, hd: 270, th: 348, sh: 80, w: [52, 63], w2: [53, 64] },
+    ],
+  },
+  {
+    id: 'knie-umarmen', name: 'Ein Knie zur Brust', kind: 'stretch', pos: 'ruecken', equip: [], muscles: 'Gesäß · Unterer Rücken · Hüftbeuger', mode: 'time', side: true,
+    t: { gesaess: 0.8, uruecken: 0.8, hueftbeuger: 0.4 },
+    how: 'Rückenlage, beide Beine lang. Ein Knie zur Brust ziehen und mit beiden Händen umfassen, das andere Bein bleibt lang am Boden, und halten. Bein ablegen und die Seite wechseln.',
+    cues: ['Das lange Bein aktiv in den Boden schieben.', 'Schultern bleiben am Boden.'],
+    from: { th: 60, sh: 150, w: null, w2: null, ua: 90, fa: 90, ua2: 90, fa2: 90 },
+    poses: [{ hp: [52, 84], tr: 270, hd: 270, th: 330, sh: 68, th2: 90, sh2: 90, w: [43, 69], w2: [44, 70] }],
+  },
+  {
+    id: 'drehung-liegend-einbein', name: 'Liegende Drehung mit einem Bein', kind: 'stretch', pos: 'ruecken', equip: [], muscles: 'Seitliche Rumpfmuskulatur · Unterer Rücken · Gesäß · Brust', mode: 'time', side: true,
+    t: { seitrumpf: 1, uruecken: 0.6, gesaess: 0.5, brust: 0.3 },
+    how: 'Rückenlage, ein Bein lang am Boden. Das andere Knie zur Brust ziehen und zur Seite über den Körper sinken lassen, die freie Hand darf es sanft halten. Den anderen Arm zur Gegenseite ausstrecken, Blick zu dieser Hand, und halten. Zur Mitte zurück und die Seite wechseln.',
+    cues: ['Beide Schultern möglichst am Boden.', 'Ausatmung länger als die Einatmung.'],
+    cam: 'top',
+    poses: [
+      { ...T_FLAT, kR: [56, 64], aR: [54, 80] },
+      { ...T_FLAT, pL: [44, 54], pR: [54, 56], kL: [44, 73], aL: [44, 92], kR: [34, 63], aR: [40, 78], eL: [36, 46], wL: [36, 60], nose: 90 },
+    ],
+  },
+  {
+    id: 'katzenschwanz', name: 'Katzenschwanz-Drehung', kind: 'stretch', pos: 'ruecken', equip: [], muscles: 'Oberschenkel · Hüftbeuger · Seitliche Rumpfmuskulatur', mode: 'time', side: true,
+    t: { quad: 1, hueftbeuger: 0.6, seitrumpf: 0.6 },
+    how: 'Aus der Rückenlage beide Knie zu einer Seite sinken lassen. Das obere Knie bleibt vorn angewinkelt, das untere Bein nach hinten beugen. Mit der Hand der oberen Seite den Fuß des unteren Beins fassen, den anderen Arm zur Gegenseite ausstrecken, und halten. Lösen und die Seite wechseln.',
+    cues: ['Schultern so gut es geht am Boden.', 'Fuß sanft halten, nicht reißen.', 'Leichter: ohne den Fuß zu greifen.'],
+    cam: 'top',
+    from: { pL: [47, 53], pR: [55, 56], kL: [66, 60], kR: [71, 66], aL: [64, 75], aR: [67, 83], eR: [71, 28], wR: [83, 28] },
+    poses: [{ ...T_LIE, eL: [29, 28], wL: [17, 28], pL: [47, 53], pR: [55, 56], kL: [68, 58], aL: [64, 74], kR: [62, 76], aR: [72, 66], eR: [68, 40], wR: [72, 54], nose: 270 }],
+  },
+  {
+    id: 'happy-baby', name: 'Happy Baby', kind: 'stretch', pos: 'ruecken', equip: [], muscles: 'Adduktoren · Gesäß · Unterer Rücken', mode: 'time',
+    t: { adduktoren: 1, gesaess: 0.6, uruecken: 0.6 },
+    how: 'Rückenlage, Knie zur Brust und weit auseinander Richtung Achseln ziehen. Die Außenkanten der Füße von innen greifen, Fußsohlen zeigen zur Decke, Fußgelenke über den Knien. Füße in die Hände drücken und halten, wer mag, wiegt sanft von Seite zu Seite.',
+    cues: ['Unterer Rücken und Kreuzbein bleiben am Boden.', 'Leichter: an den Schienbeinen oder Kniekehlen fassen.'],
+    from: { th: 328, sh: 65, w: [45, 68], w2: [46, 69], fd: null },
+    poses: [{ hp: [52, 84], tr: 270, hd: 270, th: 300, sh: 350, fd: 85, w: [31, 58], w2: [32, 58] }],
+  },
+  {
+    id: 'schulterbruecke', name: 'Schulterbrücke', kind: 'stretch', pos: 'ruecken', equip: [], muscles: 'Hüftbeuger · Brust · Bauch · Oberschenkel', mode: 'time',
+    t: { hueftbeuger: 1, brust: 0.5, rumpf: 0.5, quad: 0.4 },
+    how: 'Rückenlage, Füße hüftbreit nah am Gesäß aufstellen. Mit dem Einatmen das Becken Wirbel für Wirbel anheben. Die Hände unter dem Körper verschränken, die Schultern zueinander rücken und Fäuste und Schultern in den Boden drücken. Becken nach oben schieben und halten. Hände lösen und langsam Wirbel für Wirbel abrollen.',
+    cues: ['Knie zeigen nach vorn und fallen nicht auseinander.', 'Druck über die Innenkanten der Füße.', 'Kopf nicht drehen.'],
+    from: { hp: [50, 84], tr: 270 },
+    poses: [{ hp: [48, 72], tr: 246, hd: 270, a: [72, 90], w: [44, 89], wb: -1 }],
+  },
+  {
+    id: 'endentspannung', name: 'Endentspannung', kind: 'stretch', pos: 'ruecken', equip: [], muscles: 'Ganzkörper', mode: 'time',
+    t: {},
+    how: 'Flach auf den Rücken legen, Füße hüftbreit oder breiter, Arme etwas vom Körper weg, Handflächen zeigen nach oben. Augen schließen und den Atem einfach fließen lassen. Zum Schluss Finger und Zehen bewegen, strecken und über eine Seite zurück ins Sitzen kommen.',
+    cues: ['Nichts mehr tun, nur beobachten.', 'Gern mit einer Decke zudecken.'],
+    from: { th: 30, sh: 150 },
+    poses: [LIE],
+  },
+  {
+    id: 'hocke-drehung', name: 'Hocke auf den Zehen mit Drehung', kind: 'stretch', dynamic: true, pos: 'stand', equip: [], muscles: 'Seitliche Rumpfmuskulatur · Wade', mode: 'time',
+    t: { seitrumpf: 0.8, wade: 0.5 },
+    how: 'Auf die Zehenspitzen kommen, die Arme heben und langsam in eine tiefe Hocke sinken, Fersen bleiben oben, Knie zusammen, Hände vor der Brust. Mit dem Ausatmen den Oberkörper zu einer Seite drehen, mit dem Einatmen zur Mitte, dann zur anderen Seite. Im Atemrhythmus wechseln.',
+    cues: ['Die Knie bleiben nebeneinander, nur der Oberkörper dreht.', 'Leichter: Fersen am Boden lassen.'],
+    cam: 'top',
+    poses: [
+      rotTop(50),
+      rotTop(-50),
+    ],
+  },
 ];
 
 // Dehnungen: from = Ausgangspose als Abweichung von der Dehnpose (null = Wert entfernen).
@@ -1403,6 +1700,8 @@ export const TEMPO = {
   'crunch-gestreckt': 2.5, 'beinheben-seitlich': 4, 'katze-kuh': 6, 'v-up': 3, 'trx-rudern': 3, 'trx-overhead-squat': 3.5, 'trx-curtsy': 3.5,
   'situp-in-out-twist': 8, 'beinsenken-kreuzen': 5, 'crunch-seitlich': 3, 'beinscheren-unterarm': 2, 'reverse-crunch-gestreckt': 3.5, 'crunch-knie-ziehen': 2.5,
   'bergsteiger-kreuz-seite': 6, 'sitz-pulse': 1, 'scheren-crunch': 2.5, 'seitstuetz-hueftsenken': 2.5, 'crunch-beinsenken': 5, 'bicycle-zehen': 4, 'bicycle-sitzend': 2,
+  'yoga-vinyasa': 8, 'stuhl-zehenspitzen': 4, 'knie-zur-nase': 4, 'krieger-zwei-umgekehrt': 6, 'unterarmstuetz-knie': 3,
+  'ankommen-sitz': 8, 'sufi-kreise': 6, 'katze-kuh-sitz': 6, 'ausfallschritt-armkreis': 8, 'knie-kreisen': 6, 'hocke-drehung': 8,
 };
 
 // Muskelgruppen für Filter und Plan-Icons – automatisch aus der Muskel-Beschreibung abgeleitet,

@@ -188,6 +188,16 @@ export const TEMPLATES = [
         ex('reverse-crunch-gestreckt', 2, '60s'), ex('bicycle-sitzend', 2, '60s'), ex('crunch-seitlich', 2, '60s'), ex('unterarmstuetz', 2, '30s')),
     ],
   },
+  // ── Nach dem Video „Yoga Ganzkörper Flow“ von Mady Morrison (YouTube, 2026-12-01) ──
+  // Pläne sind Kraft oder Dehnen, nie gemischt: der kräftige erste Teil hier, der ruhige zweite Teil unten als Dehnplan.
+  {
+    id: 'tpl-video-yoga-flow-kraft', name: 'Yoga Flow Kraft',
+    note: 'Erster Teil des Videos „Yoga Ganzkörper Flow für Kraft, Energie und Beweglichkeit“ von Mady Morrison. Fließend, ohne Geräte. Danach passt „Yoga Flow Dehnen“.',
+    items: [
+      ex('yoga-vinyasa', 1, 3, null, 15), ex('stuhl-zehenspitzen', 1, '45s', null, 15), ex('knie-zur-nase', 1, 3, null, 0),
+      ex('krieger-zwei-umgekehrt', 1, '45s', null, 15), ex('yoga-vinyasa', 1, 1, null, 15), ex('unterarmstuetz-knie', 1, 3, null, 0),
+    ],
+  },
   // ── Dehnen (kind: 'stretch') ──
   {
     id: 'tpl-dehnen-ganz', name: 'Ganzkörper dehnen', kind: 'stretch',
@@ -206,5 +216,45 @@ export const TEMPLATES = [
     note: 'Gegen lange Bildschirmtage. Schultern bleiben tief, Kiefer locker.',
     items: [st('nacken-dehnung', 40), st('rundruecken-dehnung'), st('schulter-dehnung'), st('brust-dehnung-wand'),
       st('trizeps-dehnung'), st('lat-dehnung'), st('kindhaltung', 45)],
+  },
+  // ── Nach sechs Videos von Mady Morrison (YouTube, 2026-12-01) ──
+  // Haltezeiten wie im Video (je Seite). Fließende Übergänge (Sonnengruß-Elemente) sind weggelassen.
+  {
+    id: 'tpl-video-fullbody-stretch', name: 'Ganzkörper Stretch 20 Min', kind: 'stretch',
+    note: 'Nach dem Video „20 Min. Full Body Stretch“ von Mady Morrison. Langsam vom Liegen über den Sitz in den Vierfüßler und zurück. Ohne Geräte, gut am Morgen oder am Abend.',
+    items: [st('knie-kreisen', 50), st('knie-umarmen', 50), st('drehung-liegend-einbein', 50), st('katze-kuh-sitz', 50), st('nacken-seitlich', 25),
+      st('kopf-knie', 50), st('sitzende-vorbeuge', 50), st('seitdehnung-sitz', 50), st('welpe', 50), st('halber-frosch', 50),
+      st('katzenschwanz', 50), st('happy-baby', 50), st('endentspannung', 60)],
+  },
+  {
+    id: 'tpl-video-nacken-schultern', name: 'Nacken & Schultern 10 Min', kind: 'stretch',
+    note: 'Nach dem Video „Stretches for Neck, Shoulder & Upper Back Pain Relief“ von Mady Morrison. Alles im Sitz, auch auf einem Stuhl möglich. Gut als Pause am Schreibtisch.',
+    items: [st('katze-kuh-sitz', 40), st('drehsitz', 30), st('seitdehnung-sitz', 30), st('adlerarme', 30), st('nacken-dehnung', 30),
+      st('sufi-kreise', 30), st('nacken-seitlich', 30), st('schulteroeffner-sitz', 30)],
+  },
+  {
+    id: 'tpl-video-vielsitzer', name: 'Yoga für Vielsitzer 15 Min', kind: 'stretch',
+    note: 'Nach dem Video „Yoga für Vielsitzer Express“ von Mady Morrison. Löst Rücken, Schultern und Hüfte nach langem Sitzen, ohne Hilfsmittel.',
+    items: [st('ankommen-sitz', 60), st('sufi-kreise', 60), st('seitdehnung-sitz', 30), st('fersensitz-zehen', 30), st('herabschauender-hund', 30),
+      st('ausfallschritt-armkreis', 30), st('heuschrecke', 30), st('nacken-seitlich', 30), st('vorbeuge-stehend', 30), st('hocke-drehung', 30),
+      st('schulteroeffner-sitz', 40), st('drehung-liegend-einbein', 30), st('endentspannung', 60)],
+  },
+  {
+    id: 'tpl-video-ruecken-huefte', name: 'Rücken & Hüfte 25 Min', kind: 'stretch',
+    note: 'Nach dem Video „Yoga für einen gesunden Rücken und geschmeidige Hüften“ von Mady Morrison. Tiefe Hüftöffner und Rückenmobilisation. Ein Block oder festes Kissen hilft bei der Eidechse.',
+    items: [st('kindhaltung', 60), st('faden-einfaedeln', 30), st('katze-kuh', 45), st('herabschauender-hund', 60), st('ausfallschritt-armkreis', 30),
+      st('eidechse', 60), st('bauchlage-drehung', 60), st('knie-zur-brust', 30), st('happy-baby', 60), st('endentspannung', 120)],
+  },
+  {
+    id: 'tpl-video-ruecken-anfaenger', name: 'Rücken Yoga Anfänger', kind: 'stretch',
+    note: 'Nach dem Video „Yoga Rücken Anfänger Programm“ von Mady Morrison. Sanfte Mobilisation gegen Verspannungen im oberen und unteren Rücken. Eine Decke zum Sitzen hilft.',
+    items: [st('ankommen-sitz', 60), st('sufi-kreise', 120), st('drehsitz', 45), st('seitdehnung-sitz', 30), st('katze-kuh', 60), st('faden-einfaedeln', 45),
+      st('knie-kreisen', 45), st('schulterbruecke', 60), st('rotation-liegend', 60), st('endentspannung', 120)],
+  },
+  {
+    id: 'tpl-video-yoga-flow-dehnen', name: 'Yoga Flow Dehnen', kind: 'stretch',
+    note: 'Zweiter Teil des Videos „Yoga Ganzkörper Flow für Kraft, Energie und Beweglichkeit“ von Mady Morrison: Dehnungen und Endentspannung. Allein oder nach „Yoga Flow Kraft“.',
+    items: [st('katze-kuh-sitz', 45), st('herabschauender-hund', 45), st('bauchlage-drehung', 45), st('kindhaltung', 45), st('kopf-knie', 45),
+      st('schulterbruecke', 45), st('drehung-liegend-einbein', 30), st('knie-zur-brust', 20), st('endentspannung', 120)],
   },
 ];
