@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entwürfe Hüftöffner · flow.training</title>
+<link rel="stylesheet" href="../app.css">
+<style>
+  /* Review-Seite: Entwürfe aus docs/dehnen-entwuerfe.js (nicht Teil der App) */
+  body { padding: 0 16px 48px; max-width: 1200px; margin: 0 auto; }
+  .intro, .card small, .card p, .card li { color: var(--color-text-muted); }
+  .intro { margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+  .card { background: var(--color-surface); border-radius: var(--r-card); padding: 12px; display: grid; gap: 6px; align-content: start; }
+  .card .fig-hero { --fig-bg: var(--color-peach); margin: 0 0 6px; max-height: none; }
+  .card b { font-weight: 600; }
+  .card small { font-size: 13px; line-height: 1.4; }
+  .card p, .card li { font-size: 14px; line-height: 1.45; margin: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card .badges { margin: 0; }
+  .grp { margin: 28px 0 10px; }
+</style>
+</head>
+<body>
+<header class="app-head"><div class="head-row"><h1>Entwürfe Hüftöffner</h1></div></header>
+<p class="intro">Dehnungen nach „Hips like Honey“ von Mady Morrison. Noch nicht in der App.</p>
+<div id="out"></div>
+<script type="module">
+import { byId } from '../js/exercises.js';
+import { animateFigure, figureStatic } from '../js/figure.js';
+import { DRAFTS, VIDEO_EXISTING } from './dehnen-entwuerfe.js';
+
+const still = new URLSearchParams(location.search).has('still'); // ?still = Standbilder (Ausgang blass, Dehnung kräftig)
+const mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const link = (s) => `<a href="https://www.youtube.com/watch?v=Abv7M1sgNiU&t=${s}s">${mm(s)}</a>`;
+const card = (e, at) => `<div class="card"><div class="fig-hero" data-id="${e.id}"></div><b>${e.name}</b><small>${e.muscles}</small>
+  <div class="badges"><span class="badge">${e.side ? 'Je Seite' : 'Beidseitig'}</span></div><small>Im Video ab ${at.map(link).join(' und ')}</small>
+  <p>${e.how}</p>${e.cues?.length ? `<ul>${e.cues.map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}</div>`;
+out.innerHTML = `<h2 class="pill-label grp">Neu: ${DRAFTS.length} Entwürfe</h2><div class="grid">${DRAFTS.map((e) => card(e, e.at)).join('')}</div>
+  <h2 class="pill-label grp">Schon im Katalog</h2><div class="grid">${VIDEO_EXISTING.map(([s, id]) => card(byId[id], [s])).join('')}</div>`;
+for (const el of out.querySelectorAll('[data-id]')) {
+  const e = DRAFTS.find((x) => x.id === el.dataset.id) || byId[el.dataset.id];
+  if (still) el.innerHTML = figureStatic(e); else animateFigure(el, e, { period: 6 });
+}
+window.READY = true;
+</script>
+</body>
+</html>
