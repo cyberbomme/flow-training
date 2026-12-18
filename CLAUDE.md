@@ -62,9 +62,9 @@ Statische PWA (Vanilla JS, kein Build), primär fürs iPhone, gehostet auf GitHu
   mit Schulter- und Hüftbreite (`wideSVG`), Hinweis „Von vorn/Von oben“ im Bild. Bewegungen zur Seite nie in die Seitenansicht zwingen.
   Dehnungen bleiben bei zwei Posen (Training hält bei Phase 0,5).
 - Figuren-Look (entschieden 2026-12-18, Variante B „Duoton“, nicht umschaltbar): Körperformen statt Strichen – Glieder als sich verjüngende
-  Kapseln, Rumpf als weiche Form mit weiblicher Silhouette (Brust, Taille, Gesäß als eigene Rundung am Hüftgelenk, folgt der Hüftbeugung;
-  von vorn Sanduhr – Wunsch 2026-12-18), Kopf mit Dutt; nahe Seite `forest`, ferne Seite und Startpose daraus mit dem Hintergrund (`--fig-bg`) gemischt,
-  naher Arm mit schmalem Rand in Hintergrundfarbe; Bodenschatten statt Bodenlinie (kleiner beim Abheben). Nur Zeichnen (`bodySVG`, `wideSVG`
+  Kapseln, Rumpf als weiche Form mit weiblicher Silhouette (Brust, Taille, Gesäß;
+  Rumpf, Becken und Ansatz des nahen Oberschenkels als eine Kontur – Leiste und Gesäß richten sich nach Rumpf und Oberschenkel; von vorn Sanduhr – Wunsch 2026-12-18), Kopf mit Dutt; nahe Seite `forest`, ferne Seite und Startpose daraus mit dem Hintergrund (`--fig-bg`) gemischt,
+  naher Arm mit schmalem Rand in Hintergrundfarbe; Bodenschatten statt Bodenlinie, fest je Übung (deckt alle Posen ab, bewegt sich nicht mit – Wunsch 2026-12-18). Nur Zeichnen (`bodySVG`, `wideSVG`
   in `js/figure.js`) und CSS, Posen und Timing unverändert.
   Von oben aufrecht (Hüfte unter den Schultern, `upright`): Schultern und Hüfte als Ellipsen-Querschnitt (Hüfte und Beine heller = tiefer),
   Kopf obenauf mit Nase vorn und Dutt hinten; Bild zoomt automatisch auf die Figur (`zoomTop`, nur ohne eigenes `view`).

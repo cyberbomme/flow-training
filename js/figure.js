@@ -123,40 +123,48 @@ function blob(ps) {
 }
 const layer = (cls, inner) => (inner ? `<g class="fig-${cls}"><g class="o">${inner}</g><g class="f">${inner}</g></g>` : '');
 const armVol = (n, e, w) => cap(n, e, 2.7, 2.0) + cap(e, w, 1.95, 1.45) + C(w, 1.9);
-const legVol = (hp, k, a, f) => cap(hp, k, 4.7, 2.9) + cap(k, a, 2.9, 1.7) + (f ? cap(a, f, 1.7, 1.25) : '');
+const legVol = (hp, k, a, f) => cap(hp, k, 4.2, 2.9) + cap(k, a, 2.9, 1.7) + (f ? cap(a, f, 1.7, 1.25) : '');
 
 function bodySVG(J, ghost) {
   const v = sub(J.n, J.hp), len = Math.hypot(v[0], v[1]) || 1, u = [v[0] / len, v[1] / len], fr = [-u[1], u[0]]; // fr = Bauchseite
   const at = (t, side) => add(add(J.hp, [v[0] * t, v[1] * t]), [fr[0] * side, fr[1] * side]);
-  // Weibliche Silhouette – vorn: Unterbauch, Taille, Brust · hinten: Schulterblatt, Hohlkreuz/Taille, Gesäß
+  // Eine durchgehende Kontur für Rumpf, Becken und Ansatz des nahen Oberschenkels (keine Stufe zwischen Bauch und Bein).
+  // Oberschenkel-Rahmen: dT entlang des Beins, ft = Vorderseite des Beins (passt zu fr, wenn Bein und Rumpf in einer Linie stehen).
+  const dT = norm(sub(J.k, J.hp)), ft = [dT[1], -dT[0]];
+  const th = (sl, side) => add(J.hp, [dT[0] * L.thigh * sl + ft[0] * side, dT[1] * L.thigh * sl + ft[1] * side]);
+  // Leiste: zwischen Bauch und Oberschenkel, zieht bei Hüftbeugung nach innen · Gesäß: zwischen Rücken und Oberschenkelrückseite
+  const fsum = add(fr, ft), fl = Math.hypot(fsum[0], fsum[1]) / 2;
+  const gr = 1 + 2.3 * fl, groin = add(J.hp, [(fsum[0] / (2 * fl || 1)) * gr, (fsum[1] / (2 * fl || 1)) * gr]);
+  const bsum = [-fr[0] - ft[0], -fr[1] - ft[1]], bl = Math.hypot(bsum[0], bsum[1]) / 2, bk = norm(bsum);
+  const gd = 4.4 + 1.4 * bl, gl = add(J.hp, [bk[0] * gd + dT[0] * 1.2 * bl, bk[1] * gd + dT[1] * 1.2 * bl]); // tiefe Hüftbeugung: Gesäß flacher
+  // Weibliche Silhouette – vorn: Bauch, Taille, Brust · hinten: Schulterblatt, Taille, Gesäß
   const torso = blob([
-    at(-0.1, 2.4), at(0.1, 3.7), at(0.32, 3.2), at(0.47, 3.0), at(0.6, 3.8), at(0.69, 6.3), at(0.8, 5.4), at(0.97, 3.6), at(1.1, 0.6),
-    at(1.0, -4.2), at(0.78, -4.1), at(0.52, -2.9), at(0.3, -4.4), at(0.1, -5.0), at(-0.08, -3.6)]);
-  // Gesäß als eigene Rundung hinter dem Hüftgelenk, zwischen Rumpf und Oberschenkel – folgt der Hüftbeugung
-  const glute = (k) => {
-    const mid = norm(add(norm(sub(k, J.hp)), [-u[0], -u[1]]));
-    const c = add(J.hp, [mid[0] * 1.6 - fr[0] * 2.1, mid[1] * 1.6 - fr[1] * 2.1]);
-    return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="5.4" ry="4.3" transform="rotate(${f1(angOf([0, 0], mid) - 90)} ${f1(c[0])} ${f1(c[1])})"/>`;
-  };
+    th(0.45, 3.6), groin, at(0.16, 3.2), at(0.32, 3.1), at(0.47, 3.0), at(0.58, 3.9), at(0.68, 5.3), at(0.78, 5.2), at(0.9, 4.2), at(0.99, 3.4), at(1.1, 0.6),
+    at(1.0, -4.2), at(0.78, -4.1), at(0.52, -3.0), at(0.3, -4.2), at(0.14, -5.2), gl, th(0.3, -4.1), th(0.55, -3.4)]);
   const hu = norm(sub(J.h, J.n)), hf = [-hu[1], hu[0]];
   const head = cap(J.n, lerpPt(J.n, J.h, 0.6), 2.3, 2.1) +
     `<ellipse cx="${f1(J.h[0])}" cy="${f1(J.h[1])}" rx="5.4" ry="6.2" transform="rotate(${f1(angOf(J.n, J.h))} ${f1(J.h[0])} ${f1(J.h[1])})"/>` +
     C(add(J.h, [hu[0] * 2.6 - hf[0] * 5.6, hu[1] * 2.6 - hf[1] * 5.6]), 2.7); // Dutt
   const far = legVol(J.hp, J.k2, J.a2, J.f2) + armVol(J.n, J.e2, J.w2);
-  const near = legVol(J.hp, J.k, J.a, J.f) + glute(J.k) + torso + head;
+  const near = legVol(J.hp, J.k, J.a, J.f) + torso + head;
   if (ghost) return `<g class="fig-ghost">${far + near + armVol(J.n, J.e, J.w)}</g>`;
   return `<g class="fig-body">${layer('far', far) + layer('near', near) + layer('arm', armVol(J.n, J.e, J.w))}</g>`;
 }
 
-// Weicher Bodenschatten unter den Punkten nahe am Boden; wird kleiner und blasser, wenn die Figur abhebt
-function shadowSVG(J) {
-  const pts = Object.values(J).filter((p) => Array.isArray(p) && p.length === 2);
-  const low = Math.max(...pts.map((p) => p[1]));
-  const near = pts.filter((p) => p[1] > GROUND - 10);
-  const xs = (near.length ? near : pts.filter((p) => p[1] > low - 3)).map((p) => p[0]);
-  const k = Math.max(0.35, 1 - Math.max(0, GROUND - low) / 30);
+// Weicher Bodenschatten, fest je Übung: deckt alle Posen ab (Punkte nahe am Boden), bewegt sich nicht mit
+const shadows = new Map();
+function shadowSVG(ex) {
+  if (shadows.has(ex.id)) return shadows.get(ex.id);
+  const xs = [];
+  for (const J of posesOf(ex)) {
+    const pts = Object.values(J).filter((p) => Array.isArray(p) && p.length === 2);
+    const near = pts.filter((p) => p[1] > GROUND - 10), low = Math.max(...pts.map((p) => p[1]));
+    for (const p of near.length ? near : pts.filter((q) => q[1] > low - 3)) xs.push(p[0]);
+  }
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
-  return `<ellipse class="fig-shadow" cx="${f1((x0 + x1) / 2)}" cy="${GROUND + 1.2}" rx="${f1(((x1 - x0) / 2 + 9) * k)}" ry="${f1(2 * k)}" opacity="${f1(k)}"/>`;
+  const svg = `<ellipse class="fig-shadow" cx="${f1((x0 + x1) / 2)}" cy="${GROUND + 1.2}" rx="${f1((x1 - x0) / 2 + 9)}" ry="2"/>`;
+  shadows.set(ex.id, svg);
+  return svg;
 }
 
 // ── Ansichten „von vorn“ und „von oben“ (ex.cam: 'front' | 'top') ──
@@ -220,7 +228,7 @@ function wideProps(props, J, ghost) {
   return props.filter((pr) => pr.t === 'db').map((pr) => (pr.mid ? [lerpPt(J.wL, J.wR, 0.5)] : [J.wL, J.wR]).map((p) =>
     `<g class="prop${ghost ? ' prop-ghost' : ''}"><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.2"/></g>`).join('')).join('');
 }
-const drawn = (ex, J, ghost) => (ghost || ex.noGround || ex.cam === 'top' ? '' : shadowSVG(J)) +
+const drawn = (ex, J, ghost) => (ghost || ex.noGround || ex.cam === 'top' ? '' : shadowSVG(ex)) +
   (ex.cam ? wideSVG(ex, J, ghost) + wideProps(ex.props || [], J, ghost) : propsSVG(ex.props || [], J, ghost) + bodySVG(J, ghost));
 export const CAM_LABEL = { front: 'Von vorn', top: 'Von oben' };
 
