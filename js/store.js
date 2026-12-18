@@ -1,6 +1,7 @@
 // Lokale Datenhaltung (localStorage, ein JSON-Dokument)
 import { EQUIPMENT } from './exercises.js';
 import { STRETCH_SIZES, HOLD_MIN, HOLD_MAX } from './stretch.js';
+import { WARM_SIZES, WARM_MIN, WARM_MAX } from './warmup.js';
 
 const KEY = 'kraftkatalog.v1';
 
@@ -10,20 +11,25 @@ function defaults() {
   return {
     version: 1,
     equip: EQUIPMENT.map((e) => e.id),
+    equipSeen: EQUIPMENT.map((e) => e.id), // bekannte Ausrüstung – neu hinzugekommene ist anfangs ausgewählt
     sound: true,
     theme: 'system',
     design: 'flow',
-    autopilot: false,
+    autopilot: false,   // zuletzt gewählter Modus; umschalten beim Start und im Training
     setup: 5,        // Vorlauf in s vor automatisch gestarteten Sätzen ohne Pause davor
-    tempo: {},
+    tempo: {},       // eigene Tempi je Übung (s pro Wiederholung), überschreibt TEMPO
     muscle: '',      // Muskelgruppen-Filter im Katalog ('' = alle)
     catKind: 'kraft',   // Katalog: 'kraft' | 'dehnen'
-    planFilter: 'alle', // Planliste: 'alle' | 'kraft' | 'dehnen'
+    planFilter: 'alle', // Planliste: 'alle' | 'kraft' | 'dehnen' | 'intervall'
     stretchOffer: true, // nach Krafttraining passende Dehnungen anbieten
     stretchHold: 30,    // Haltezeit je Dehnung (s, je Seite) für automatische Dehnpläne
     stretchSize: 'normal', // Umfang automatischer Dehnpläne (js/stretch.js → STRETCH_SIZES)
     stretchRot: 0,      // Zähler für den Wechsel im Standard-Set
-    drafts: {},      // ungespeicherte Plan-Änderungen je Plan-ID       // eigene Tempi je Übung (s pro Wiederholung), überschreibt TEMPO
+    stretchQueue: [],   // vorgemerktes Dehnen: [{ at, name, done: [{ exId, sets }] }] – wird gesammelt nach einem späteren Training angeboten
+    warmSize: 'normal', // Umfang des automatischen Aufwärmens (js/warmup.js → WARM_SIZES)
+    warmDur: 40,        // s je Aufwärmübung
+    warmRot: 0,         // Zähler für den Wechsel beim Aufwärmen
+    drafts: {},      // ungespeicherte Plan-Änderungen je Plan-ID
     plans: [samplePlan()],
     history: [],
     active: null,
@@ -48,6 +54,18 @@ function samplePlan() {
 let state;
 try { state = { ...defaults(), ...JSON.parse(localStorage.getItem(KEY) || 'null') }; }
 catch { state = defaults(); }
+
+// Neue Ausrüstung (z. B. Hangboard) ist anfangs ausgewählt – sonst wären neue Vorlagen unsichtbar.
+// Vor equipSeen gab es alle Geräte bis auf das Hangboard.
+function addNewEquip() {
+  const seen = state.equipSeen || EQUIPMENT.map((e) => e.id).filter((id) => id !== 'hangboard');
+  const fresh = EQUIPMENT.map((e) => e.id).filter((id) => !seen.includes(id));
+  if (!fresh.length && state.equipSeen) return;
+  state.equip = [...new Set([...(state.equip || []), ...fresh])];
+  state.equipSeen = EQUIPMENT.map((e) => e.id);
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+}
+addNewEquip();
 
 export const db = state;
 
@@ -77,11 +95,16 @@ const FIELDS = {
   setup: isNum(0, 20),
   muscles: isStrings,
   catKind: oneOf('kraft', 'dehnen'),
-  planFilter: oneOf('alle', 'kraft', 'dehnen'),
+  planFilter: oneOf('alle', 'kraft', 'dehnen', 'intervall'),
   stretchOffer: isBool,
   stretchHold: isNum(HOLD_MIN, HOLD_MAX),
   stretchSize: oneOf(...STRETCH_SIZES.map((z) => z.id)),
   stretchRot: (v) => Number.isInteger(v) && v >= 0,
+  stretchQueue: (v) => Array.isArray(v) && v.every((q) => isObj(q) && Array.isArray(q.done)),
+  warmSize: oneOf(...WARM_SIZES.map((z) => z.id)),
+  warmDur: isNum(WARM_MIN, WARM_MAX),
+  warmRot: (v) => Number.isInteger(v) && v >= 0,
+  equipSeen: isStrings,
   hints: isObj,
 };
 const isTempo = isNum(1, 8);
@@ -100,6 +123,8 @@ export function importJSON(text) {
   }
   // Entwürfe ohne zugehörigen Plan sind nicht erreichbar
   state.drafts = pick(state.drafts || {}, (d, id) => Array.isArray(d?.items) && state.plans.some((p) => p?.id === id));
+  if (!isStrings(data.equipSeen)) delete state.equipSeen; // älterer Export: neue Ausrüstung wieder ergänzen
+  addNewEquip();
   save();
 }
 

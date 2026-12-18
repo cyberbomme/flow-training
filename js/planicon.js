@@ -18,6 +18,7 @@ const ICONS = {
   ganz: P('M12 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 3zM12 7.5v6M6.5 10.5h11M12 13.5l-3.5 7M12 13.5l3.5 7'),
   kraft: P('M6.5 8v8M17.5 8v8M4 10v4M20 10v4M6.5 12h11'),
   dehnen: P('M12 3.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM5.5 3.5l4 5.5h5l4-5.5M12 9v5M12 14l-6 6.5M12 14l6 6.5'),
+  timer: P('M12 8.5v4.5l3 2M9.5 2.5h5M12 2.5v2.5M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'),
   plan: P('M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM9 8.5h6M9 12h6M9 15.5h4'),
 };
 
@@ -30,7 +31,7 @@ const KEYWORDS = [
   { id: 'hiit', label: 'HIIT', tone: 'sage', words: ['hiit', 'intervall', 'tabata', 'emom', 'amrap', 'zirkel', 'circuit', 'cardio'] },
   { id: 'mobil', label: 'Mobilität', tone: 'sage', words: ['mobil', 'dehn', 'stretch', 'yoga', 'beweglich'] },
   { id: 'regeneration', label: 'Regeneration', tone: 'rose', words: ['regener', 'erhol', 'recovery', 'entspann'] },
-  { id: 'klettern', label: 'Klettern', tone: 'sage', words: ['kletter', 'boulder', 'finger'] },
+  { id: 'klettern', label: 'Klettern', tone: 'sage', words: ['kletter', 'boulder', 'finger', 'hangboard', 'fingerboard'] },
   { id: 'core', label: 'Core', tone: 'sage', words: ['core', 'bauch', 'rumpf', 'abs'] },
   { id: 'beine', label: 'Beine & Po', tone: 'sage', words: ['bein', 'leg', 'po ', 'gesäß', 'glute', 'unterkörper'] },
   { id: 'ober', label: 'Oberkörper', tone: 'sage', words: ['oberkörper', 'upper', 'push', 'pull', 'arme', 'brust', 'rücken', 'schulter'] },
@@ -58,10 +59,16 @@ function fromExercises(exItems) {
   return null;
 }
 
-// name: Plan-Titel; exItems: Übungen des Plans (flach, mit exId und mode); kind: 'stretch' = Dehnplan
+// name: Plan-Titel; exItems: Übungen des Plans (flach, mit exId und mode); kind: 'stretch' = Dehnplan, 'timer' = Intervalle
 // Farbe trägt die Art (Wunsch 2026-11-22): Rosé = Dehnen, Salbei = Kraft – auch bei Zyklus-Stichworten.
 export function planIcon(name, exItems, kind) {
   if (kind === 'stretch') return { id: 'dehnen', label: 'Dehnen', tone: 'rose', from: 'art', svg: ICONS.dehnen };
+  // Intervalle: dritte Farbe (Waldgrün hell); Symbol nach Stichwort im Titel (HIIT, Klettern, Yoga …), sonst Stoppuhr
+  if (kind === 'timer') {
+    const t = ` ${(name || '').toLowerCase()} `;
+    const hit = KEYWORDS.find((k) => ['hiit', 'mobil', 'klettern', 'core'].includes(k.id) && k.words.some((w) => t.includes(w)));
+    return { id: hit?.id || 'timer', label: hit?.label || 'Intervalle', tone: 'iv', from: hit ? 'titel' : 'art', svg: ICONS[hit?.id || 'timer'] };
+  }
   const t = ` ${(name || '').toLowerCase()} `;
   const hit = KEYWORDS.find((k) => k.words.some((w) => t.includes(w)));
   const id = hit?.id || fromExercises(exItems) || 'plan';
@@ -71,5 +78,5 @@ export function planIcon(name, exItems, kind) {
 
 export const planIconHTML = (name, exItems, cls = '', kind) => {
   const p = planIcon(name, exItems, kind);
-  return `<div class="ic-circle plan-ic ${p.tone === 'rose' ? 'rose' : ''} ${cls}" title="${p.label}">${p.svg}</div>`;
+  return `<div class="ic-circle plan-ic ${p.tone === 'rose' || p.tone === 'iv' ? p.tone : ''} ${cls}" title="${p.label}">${p.svg}</div>`;
 };

@@ -1,4 +1,4 @@
-// Schematische Strichfiguren: Posen über Gelenkwinkel (0° = nach oben, im Uhrzeigersinn)
+// Schematische Figuren (Körperformen, Zeichnen siehe bodySVG): Posen über Gelenkwinkel (0° = nach oben, im Uhrzeigersinn)
 // oder IK-Ziele für Hände (w) und Füße (a). Blickrichtung = rechts.
 
 const L = { torso: 28, neck: 10, head: 6, thigh: 20, shin: 20, ua: 14, fa: 13, foot: 5 };
@@ -100,13 +100,55 @@ const pt = (p) => `${f1(p[0])},${f1(p[1])}`;
 const line = (p, q) => `M${pt(p)}L${pt(q)}`;
 const poly = (...ps) => 'M' + ps.map(pt).join('L');
 
+// ── Zeichnen: Körperformen statt Linien (Variante „Duoton“, 2026-12-18) ──
+// Glieder als sich verjüngende Kapseln, Rumpf als weiche Form. Ferne Seite heller, naher Arm mit schmalem Rand in Hintergrundfarbe.
+// Jede Ebene zweimal: .o = Rand (nur beim nahen Arm sichtbar), .f = Fläche.
+const C = (p, r) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}"/>`;
+function cap(p, q, r1, r2) {
+  if (!p || !q) return '';
+  const d = sub(q, p), len = Math.hypot(d[0], d[1]);
+  if (len < 0.01) return C(p, Math.max(r1, r2));
+  // äußere Tangenten der beiden Endkreise
+  const u = [d[0] / len, d[1] / len], n = [-u[1], u[0]], s = Math.max(-0.95, Math.min(0.95, (r1 - r2) / len)), c = Math.sqrt(1 - s * s);
+  const m1 = [n[0] * c + u[0] * s, n[1] * c + u[1] * s], m2 = [-n[0] * c + u[0] * s, -n[1] * c + u[1] * s];
+  const at = (o, m, r) => [o[0] + m[0] * r, o[1] + m[1] * r];
+  return `<path d="${poly(at(p, m1, r1), at(q, m1, r2), at(q, m2, r2), at(p, m2, r1))}Z"/>` + C(p, r1) + C(q, r2);
+}
+// Geschlossene, weich gerundete Form durch die Punkte
+function blob(ps) {
+  const m = (a, b) => lerpPt(a, b, 0.5), n = ps.length;
+  let d = 'M' + pt(m(ps[n - 1], ps[0]));
+  for (let i = 0; i < n; i++) d += 'Q' + pt(ps[i]) + ' ' + pt(m(ps[i], ps[(i + 1) % n]));
+  return `<path d="${d}Z"/>`;
+}
+const layer = (cls, inner) => (inner ? `<g class="fig-${cls}"><g class="o">${inner}</g><g class="f">${inner}</g></g>` : '');
+const armVol = (n, e, w) => cap(n, e, 2.7, 2.0) + cap(e, w, 1.95, 1.45) + C(w, 1.9);
+const legVol = (hp, k, a, f) => cap(hp, k, 4.3, 2.9) + cap(k, a, 2.9, 1.7) + (f ? cap(a, f, 1.7, 1.25) : '');
+
 function bodySVG(J, ghost) {
-  const far = poly(J.f2, J.a2, J.k2, J.hp) + poly(J.n, J.e2, J.w2);
-  const near = poly(J.f, J.a, J.k, J.hp, J.n) + line(J.n, J.h);
-  const cls = ghost ? 'fig-ghost' : 'fig-body';
-  // Der nahe Arm liegt vor dem Kopf
-  return `<g class="${cls}"><path class="fig-far" d="${far}"/><path d="${near}"/>` +
-    `<circle class="fig-head" cx="${f1(J.h[0])}" cy="${f1(J.h[1])}" r="${L.head}"/><path d="${poly(J.n, J.e, J.w)}"/></g>`;
+  const v = sub(J.n, J.hp), len = Math.hypot(v[0], v[1]) || 1, u = [v[0] / len, v[1] / len], fr = [-u[1], u[0]]; // fr = Bauchseite
+  const at = (t, side) => add(add(J.hp, [v[0] * t, v[1] * t]), [fr[0] * side, fr[1] * side]);
+  // vorn: Bauch, Taille, Brust · hinten: Schulterblatt, Rücken, Gesäß
+  const torso = blob([at(-0.08, 1.5), at(0.05, 4.6), at(0.42, 4.0), at(0.72, 5.4), at(1.04, 3.6), at(1.1, -1), at(0.96, -4.6), at(0.55, -3.9), at(0.2, -5.0), at(-0.06, -4.4)]);
+  const hu = norm(sub(J.h, J.n)), hf = [-hu[1], hu[0]];
+  const head = cap(J.n, lerpPt(J.n, J.h, 0.6), 2.3, 2.1) +
+    `<ellipse cx="${f1(J.h[0])}" cy="${f1(J.h[1])}" rx="5.4" ry="6.2" transform="rotate(${f1(angOf(J.n, J.h))} ${f1(J.h[0])} ${f1(J.h[1])})"/>` +
+    C(add(J.h, [hu[0] * 2.6 - hf[0] * 5.6, hu[1] * 2.6 - hf[1] * 5.6]), 2.7); // Dutt
+  const far = legVol(J.hp, J.k2, J.a2, J.f2) + armVol(J.n, J.e2, J.w2);
+  const near = legVol(J.hp, J.k, J.a, J.f) + torso + head;
+  if (ghost) return `<g class="fig-ghost">${far + near + armVol(J.n, J.e, J.w)}</g>`;
+  return `<g class="fig-body">${layer('far', far) + layer('near', near) + layer('arm', armVol(J.n, J.e, J.w))}</g>`;
+}
+
+// Weicher Bodenschatten unter den Punkten nahe am Boden; wird kleiner und blasser, wenn die Figur abhebt
+function shadowSVG(J) {
+  const pts = Object.values(J).filter((p) => Array.isArray(p) && p.length === 2);
+  const low = Math.max(...pts.map((p) => p[1]));
+  const near = pts.filter((p) => p[1] > GROUND - 10);
+  const xs = (near.length ? near : pts.filter((p) => p[1] > low - 3)).map((p) => p[0]);
+  const k = Math.max(0.35, 1 - Math.max(0, GROUND - low) / 30);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  return `<ellipse class="fig-shadow" cx="${f1((x0 + x1) / 2)}" cy="${GROUND + 1.2}" rx="${f1(((x1 - x0) / 2 + 9) * k)}" ry="${f1(2 * k)}" opacity="${f1(k)}"/>`;
 }
 
 // ── Ansichten „von vorn“ und „von oben“ (ex.cam: 'front' | 'top') ──
@@ -128,23 +170,49 @@ function wideBetween(A, B, t) {
   if (A.nose != null) o.nose = lerp(A.nose, B.nose, t);
   return o;
 }
+// Querschnitt von oben: Ellipse über die Breite L_–R_ (plus over), Tiefe front + back; fr = vorn (Brust/Bauch)
+function section(L_, R_, fr, front, back, over = 1.5) {
+  const d = sub(R_, L_), c = add(lerpPt(L_, R_, 0.5), [fr[0] * (front - back) / 2, fr[1] * (front - back) / 2]);
+  const rot = (Math.atan2(d[1], d[0]) * 180) / Math.PI;
+  return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(Math.hypot(d[0], d[1]) / 2 + over)}" ry="${f1((front + back) / 2)}" transform="rotate(${f1(rot)} ${f1(c[0])} ${f1(c[1])})"/>`;
+}
+// Aufrecht von oben: Hüfte (fast) unter der Schultermitte
+const upright = (J) => !!(J.sL && J.sR && J.pL && J.pR) && Math.hypot(...sub(lerpPt(J.pL, J.pR, 0.5), lerpPt(J.sL, J.sR, 0.5))) < 8;
 function wideSVG(ex, J, ghost) {
-  const mid = (p, q) => lerpPt(p, q, 0.5), path = (...a) => (a.every(Boolean) ? poly(...a) : '');
-  const ns = mid(J.sL, J.sR), bent = ex.cam === 'front' && J.h[1] > J.sL[1]; // vorgebeugt: Kopf vor den Schultern
-  const foot = (a, x) => (ex.cam === 'front' && a ? line(a, [a[0] + x, a[1] + 1]) : '');
-  const hips = path(J.pL, J.pR), legs = path(J.pL, J.kL, J.aL) + path(J.pR, J.kR, J.aR) + foot(J.aL, -3.5) + foot(J.aR, 3.5);
-  const standTop = ex.cam === 'top' && !J.kL; // stehend von oben: Hüfte blass unter den Schultern
-  const far = standTop ? hips : bent ? hips + legs : '';
-  const near = (far ? '' : hips + legs + line(ns, mid(J.pL, J.pR))) + path(J.sL, J.sR) + (standTop || bent ? '' : line(ns, J.h));
-  const nose = J.nose == null ? '' : line(add(J.h, dir(J.nose, L.head)), add(J.h, dir(J.nose, L.head + 3.5)));
-  return `<g class="${ghost ? 'fig-ghost' : 'fig-body'}"><path class="fig-far" d="${far}"/><path d="${near}${nose}"/>` +
-    `<circle class="fig-head" cx="${f1(J.h[0])}" cy="${f1(J.h[1])}" r="${L.head}"/><path d="${path(J.sL, J.eL, J.wL)}${path(J.sR, J.eR, J.wR)}"/></g>`;
+  const ns = J.sL && J.sR ? lerpPt(J.sL, J.sR, 0.5) : J.h;
+  const flat = ex.cam === 'top' && upright(J);
+  const foot = (a, x) => (ex.cam === 'front' && a ? [a[0] + x, a[1] + 0.5] : null);
+  const legs = (J.kL ? legVol(J.pL, J.kL, J.aL, foot(J.aL, -3)) : '') + (J.kR ? legVol(J.pR, J.kR, J.aR, foot(J.aR, 3)) : '');
+  const arms = (J.eL ? armVol(J.sL, J.eL, J.wL) : '') + (J.eR ? armVol(J.sR, J.eR, J.wR) : '');
+  if (flat) {
+    const across = (l, r) => { const d = norm(sub(r, l)); return [d[1], -d[0]]; }; // rechtwinklig zur Schulterlinie, nach vorn
+    const fs = across(J.sL, J.sR), fp = across(J.pL, J.pR), fn = J.nose != null ? dir(J.nose, 1) : fs;
+    const hips = section(J.pL, J.pR, fp, 4.2, 5, 2.4);
+    const torso = section(J.sL, J.sR, fs, 4.6, 5.4, 2.2);
+    const head = C(J.h, 5.4) + C(add(J.h, [fn[0] * 5.2, fn[1] * 5.2]), 1.6) + C(add(J.h, [-fn[0] * 5.4, -fn[1] * 5.4]), 2.6); // Nase vorn, Dutt hinten
+    if (ghost) return `<g class="fig-ghost">${hips + legs + torso + arms + head}</g>`;
+    return `<g class="fig-body">${layer('far', hips + legs) + layer('near', torso) + layer('arm', arms) + layer('arm', head)}</g>`; // Beine liegen tiefer: heller
+  }
+  let torso = '';
+  if (J.pL && J.pR) {
+    const wL = lerpPt(J.sL, J.pL, 0.6), wR = lerpPt(J.sR, J.pR, 0.6);
+    torso = blob([J.sL, J.sR, add(J.sR, [1.2, 3]), [wR[0] - 1, wR[1]], [J.pR[0] + 2, J.pR[1]], [J.pR[0] + 1, J.pR[1] + 3],
+      [J.pL[0] - 1, J.pL[1] + 3], [J.pL[0] - 2, J.pL[1]], [wL[0] + 1, wL[1]], add(J.sL, [-1.2, 3])]);
+  } else if (J.sL && J.sR) torso = cap(J.sL, J.sR, 3.4, 3.4);
+  const nose = J.nose == null ? '' : C(add(J.h, dir(J.nose, L.head - 0.4)), 1.8);
+  // Liegend von oben: kräftigerer Hals, etwas größerer Kopf (Abstand Kopf–Schultern ist in den Posen großzügig)
+  const top = ex.cam === 'top';
+  const head = cap(ns, J.h, top ? 2.9 : 2.3, top ? 2.6 : 2.1) + C(J.h, top ? 6.2 : 5.6) + nose;
+  if (ghost) return `<g class="fig-ghost">${legs + torso + head + arms}</g>`;
+  const bent = ex.cam === 'front' && J.h[1] > J.sL[1]; // vorgebeugt: Beine hinter dem Rumpf
+  return `<g class="fig-body">${layer('far', bent ? legs : '') + layer('near', (bent ? '' : legs) + torso + head) + layer('arm', arms)}</g>`;
 }
 function wideProps(props, J, ghost) {
   return props.filter((pr) => pr.t === 'db').map((pr) => (pr.mid ? [lerpPt(J.wL, J.wR, 0.5)] : [J.wL, J.wR]).map((p) =>
     `<g class="prop${ghost ? ' prop-ghost' : ''}"><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.2"/></g>`).join('')).join('');
 }
-const drawn = (ex, J, ghost) => (ex.cam ? wideSVG(ex, J, ghost) + wideProps(ex.props || [], J, ghost) : propsSVG(ex.props || [], J, ghost) + bodySVG(J, ghost));
+const drawn = (ex, J, ghost) => (ghost || ex.noGround || ex.cam === 'top' ? '' : shadowSVG(J)) +
+  (ex.cam ? wideSVG(ex, J, ghost) + wideProps(ex.props || [], J, ghost) : propsSVG(ex.props || [], J, ghost) + bodySVG(J, ghost));
 export const CAM_LABEL = { front: 'Von vorn', top: 'Von oben' };
 
 function propsSVG(props, J, ghost) {
@@ -190,7 +258,7 @@ function staticSVG(props) {
 }
 
 // Quadratischer Ausschnitt um den Inhalt (für runde Thumbnails)
-function fitView(ex) {
+function fitView(ex, min = 0) {
   const xs = [], ys = [];
   for (const J of posesOf(ex)) for (const k in J) if (Array.isArray(J[k])) { xs.push(J[k][0]); ys.push(J[k][1]); }
   const hs = posesOf(ex).map((J) => J.h);
@@ -202,14 +270,16 @@ function fitView(ex) {
   }
   if (!ex.noGround && ex.cam !== 'top') ys.push(GROUND);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const s = Math.max(x1 - x0, y1 - y0) * 1.3 + 8;
+  const s = Math.max(min, Math.max(x1 - x0, y1 - y0) * 1.3 + 8);
   return `${f1((x0 + x1) / 2 - s / 2)} ${f1((y0 + y1) / 2 - s / 2)} ${f1(s)} ${f1(s)}`;
 }
 
+// Aufrecht von oben füllt die Figur sonst nur ein Drittel des Bildes: dann auf den Inhalt zoomen
+const zoomTop = (ex) => ex.cam === 'top' && !ex.view && posesOf(ex).every(upright);
 function frame(ex, inner, fit) {
-  const view = fit ? fitView(ex) : ex.view || '0 0 100 100';
-  const ground = ex.noGround || ex.cam === 'top' ? '' : `<path class="fig-ground" d="M2,${GROUND + 1.5}H98"/>`;
-  return `<svg class="fig" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ground}${staticSVG(ex.props || [])}${inner}${!fit && ex.cam ? `<text class="fig-cam" x="50" y="99">${CAM_LABEL[ex.cam]}</text>` : ''}</svg>`;
+  const view = fit ? fitView(ex) : ex.view || (zoomTop(ex) ? fitView(ex, 66) : '0 0 100 100');
+  const [vx, vy, vw, vh] = view.split(' ').map(Number), k = vw / 100; // Hinweis „Von oben“ immer unten in der Mitte, gleich groß
+  return `<svg class="fig" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${staticSVG(ex.props || [])}${inner}${!fit && ex.cam ? `<text class="fig-cam" x="${f1(vx + vw / 2)}" y="${f1(vy + vh - 1 * k)}" style="font-size:${f1(5 * k)}px">${CAM_LABEL[ex.cam]}</text>` : ''}</svg>`;
 }
 
 const cache = new Map();

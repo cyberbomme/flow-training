@@ -29,14 +29,23 @@ Statische PWA (Vanilla JS, kein Build), primär fürs iPhone, gehostet auf GitHu
 - **Overlay (`.sheet`):** schließt mit x oben rechts (`sheetX`, erstes Element, bleibt beim Scrollen stehen), kein „Abbrechen/Schließen/Fertig“ dazu.
   Ist Schließen selbst eine Antwort auf eine Frage („Weiter trainieren“, „Überspringen“), steht stattdessen nur der benannte Knopf, kein x. Nie beides.
   Kein Balken zum Herunterschieben (kollidiert mit dem Scrollen). Antippen des Hintergrunds schließt immer. (Entschieden 2026-11-24.)
-- **Übungsinfo** (Konzept A, 2026-11-24): Figur mit „i“ antippen (`infoTap`) öffnet die Anleitung – Plan-Editor, Training, „Als Nächstes“.
+- **Übungsinfo** (Konzept A, 2026-11-24): Figur mit „i“ antippen (`infoTap`) öffnet die Anleitung – Plan-Editor, Training, „Als Nächstes“,
+  seit 2026-12-18 auch beim Hinzufügen (Zeile wählt aus, Figur öffnet die Info), in der Vorlagen-Vorschau und in den Vorschauen von Aufwärmen
+  und Dehnen (`exMini`).
   Liegt außerhalb von `main`, der Timer läuft weiter, Restzeit im Overlay.
 - Plan-Editor: „···“ oben rechts bleibt immer (Kopieren, Verwerfen, Löschen), wird nie durch „Speichern“ ersetzt.
   Feste Aktionsleiste unten; mit Entwurf „Speichern · Starten“. Starten fragt: „Speichern & starten“ oder „Ohne Speichern starten“ –
   ohne Speichern wird der Entwurf nach Ende oder Abbruch des Trainings automatisch verworfen (`active.tempDraft`).
 - Tab-Leiste: Pläne · Übungen · Verlauf · Einstellungen; Start-Seite sind die Pläne.
+- **Start-Fenster** (2026-12-18): Play (Liste) und „Training starten“ (Editor) öffnen `startSheetHTML` mit Schaltern Aufwärmen und Autopilot.
+  Mit Entwurf (nur aus dem Editor) stehen dort „Speichern & starten“ / „Ohne Speichern starten“ (ersetzt die frühere Rückfrage).
+  Dehnpläne ohne Entwurf starten direkt.
 - Übungen hinzufügen: Mehrfachauswahl, unten „Hinzufügen (n)“.
 - Katalog: eine wischbare Filterzeile (Ausrüstung als Sheet, Muskelgruppen mit Mehrfachauswahl in `db.muscles`).
+- **Ausrüstung zentral** (Wunsch 2026-12-18): `db.equip` gilt für Planliste, Vorlagen, Katalog und das Aufwärmen. Ablauf: App öffnen →
+  Ausrüstung (Chip vor den Planfiltern) → Plan aus der gefilterten Liste → starten. Pläne/Vorlagen mit fehlender Ausrüstung sind ausgeblendet,
+  „n … mit anderer Ausrüstung zeigen“ blendet sie gedimmt ein („Braucht …“). Bedarf = Geräte der Übungen + `plan.equip` (Intervallpläne).
+  Neue Geräte in `EQUIPMENT` sind anfangs ausgewählt (`db.equipSeen`, `addNewEquip` in `js/store.js`).
 
 ## Arbeitsweise
 - Übungstexte (Wunsch 2026-11-19): `how` = „So geht’s“, vollständiger Ablauf inkl. Zählweise/Seitenwechsel; `cues` = „Worauf ich achte“, nur Stil, Technik,
@@ -52,6 +61,12 @@ Statische PWA (Vanilla JS, kein Build), primär fürs iPhone, gehostet auf GitHu
   `dur` = Gewicht je Abschnitt, `rev: true` = jede zweite Wiederholung rückwärts. Ansichten `cam: 'front' | 'top'` (Bewegungen zur Seite): Posen als Punkte
   mit Schulter- und Hüftbreite (`wideSVG`), Hinweis „Von vorn/Von oben“ im Bild. Bewegungen zur Seite nie in die Seitenansicht zwingen.
   Dehnungen bleiben bei zwei Posen (Training hält bei Phase 0,5).
+- Figuren-Look (entschieden 2026-12-18, Variante B „Duoton“, nicht umschaltbar): Körperformen statt Strichen – Glieder als sich verjüngende
+  Kapseln, Rumpf als weiche Form, Kopf mit Dutt; nahe Seite `forest`, ferne Seite und Startpose daraus mit dem Hintergrund (`--fig-bg`) gemischt,
+  naher Arm mit schmalem Rand in Hintergrundfarbe; Bodenschatten statt Bodenlinie (kleiner beim Abheben). Nur Zeichnen (`bodySVG`, `wideSVG`
+  in `js/figure.js`) und CSS, Posen und Timing unverändert.
+  Von oben aufrecht (Hüfte unter den Schultern, `upright`): Schultern und Hüfte als Ellipsen-Querschnitt (Hüfte und Beine heller = tiefer),
+  Kopf obenauf mit Nase vorn und Dutt hinten; Bild zoomt automatisch auf die Figur (`zoomTop`, nur ohne eigenes `view`).
 - Plan-Icons automatisch (`js/planicon.js`): erst Stichwort im Titel (Zyklusphasen, HIIT, Mobilität, Regeneration, Klettern,
   Core, Beine, Oberkörper, Ganzkörper, Kraft), sonst aus Muskelgruppen/Zeitanteil der Übungen.
 - Version steht nur in `js/version.js` (Anzeige in *Einstellungen*, Cache-Name im Service Worker). Bei jedem Deploy hochzählen.
@@ -89,12 +104,35 @@ Statische PWA (Vanilla JS, kein Build), primär fürs iPhone, gehostet auf GitHu
   Einstellungen: an/aus (`db.stretchOffer`), Haltezeit 20–60 s (`db.stretchHold`), Umfang (`db.stretchSize`).
 - Angebot nach dem Training (Variante A, entschieden 2026-11-22): nach „Speichern“ Rückfrage „Passende Dehnungen zum Abschluss?“
   mit gezielten/Standard-Dehnungen, Umfang, „Dehnen starten“ und „Überspringen“.
+- **Vormerken** (Wunsch 2026-12-18): „Vormerken für später“ legt die trainierten Übungen in `db.stretchQueue` (verfällt nach 12 h).
+  Nach dem nächsten Training enthält das Angebot alles Vorgemerkte („gesammelt nach A + B“); Karte „Dehnen vorgemerkt“ oben in der Planliste
+  startet es auch ohne weiteres Training. Dehnen starten leert die Vormerkung.
 - Dehn-Training (`active.stretch`): jede Dehnung mit 5 s Vorlauf „Einnehmen“, startet von selbst. Karte 2 = Haltezeit ±5 s, Hauptaktion „Weiter“ breit
   (kein Überspringen-Knopf, es wird ohnehin nichts gespeichert). × beendet sofort. **Kein Verlauf**, Abschluss „Fertig“ führt zurück zum Krafttraining im Verlauf.
 
+## Intervalle (Wunsch 2026-12-18)
+- Dritte Säule neben Kraft und Dehnen: `plan.kind === 'timer'`, Filter „Intervalle“ (`kindOf` → `'intervall'`). Für Abläufe ohne Anleitung
+  (Hangboard, HIIT, Yoga-Flow): die App gibt nur Takt und Töne vor, Namen sind frei, keine Figuren. Farbe: Waldgrün hell (`--iv-bg`, Klasse `iv`).
+- Item `{ type: 'iv', name, on, off, reps, sets, rest, note }`: reps × (on s Belastung, off s Pause), sets Sätze mit rest s Satzpause.
+  Zirkel = bestehende Gruppe (`group`, Runden + Pause nach der Runde) aus iv-Abschnitten, per Ziehen wie ein Superset. Im Zirkel folgt `off`
+  auch nach der letzten Wiederholung (Wechsel); eine längere Pause danach ersetzt die kurze (`pushRest` in `buildSteps`). Kein Ende mit Pause.
+- Training: Schritte `k: 'iv'` (`ph: on | off | rest`), laufen immer von selbst, 5 s Vorlauf vor der ersten Belastung. Großer Countdown im Kreis,
+  Karte 2 = „Noch gesamt“. Töne: kurze Phasen (< 6 s) ohne 3-2-1; Ende Belastung vor kurzer Pause = tiefer Ton (`stop`), vor Belastung = Startton.
+- Verlauf: Eintrag mit `kind: 'timer'` und `iv: [{ name, n, on, ss? }]` (n = abgeschlossene Belastungen). Kein Dehnangebot aus Intervallen allein.
+- Vorlagen `tpl-iv-*`: Tabata, HIIT 40/20 Zirkel, Hangboard Repeaters und Max Hangs (`equip: ['hangboard']`), Sonnengruß A im Atemtakt.
+
+## Aufwärmen (Wunsch 2026-12-18)
+- Je Plan an/aus (`plan.warmup`, Schalter im Editor, gehört zum Entwurf), beim Start für dieses Training umschaltbar. Nicht für Dehnpläne.
+- `js/warmup.js` (`pickWarmup`): erst Puls (`PULSE`), dann Mobilisation (`MOBIL`) nach den Zielmuskeln des Plans, nur mit verfügbarer Ausrüstung;
+  Hangboard-Pläne mobilisieren zusätzlich Unterarme, Schultern, oberen Rücken. Wechsel von Training zu Training über `db.warmRot`.
+  Umfang `db.warmSize` (Kurz 3 / Normal 4 / Ausführlich 6), Dauer `db.warmDur` (20–60 s) in den Einstellungen.
+- Im Training: Items mit `warm: true` vor dem Plan, Schritte wie Dehnungen (5 s Vorlauf, läuft von selbst, Karte 2 = Dauer ±5 s, „Weiter“ breit),
+  aber in Salbei. Nicht im Verlauf, zählt nicht fürs Dehnangebot.
+
 ## Training-Ablauf
 - Zeit-Übungen starten nach einer Pause automatisch. Bildaufbau Wiederholung/Zeit identisch (Ring im Figur-Kreis, Regler-Karte).
-- Autopilot (Einstellung): auch Wiederholungen zählen herunter (Tempo × Wdh.) und schalten automatisch weiter.
+- Autopilot: auch Wiederholungen zählen herunter (Tempo × Wdh.) und schalten automatisch weiter. Seit 2026-12-18 nicht mehr in den
+  Einstellungen, sondern im Start-Fenster und im Trainingskopf (`auto-btn`) umschaltbar, auch mitten im Satz; `db.autopilot` merkt die letzte Wahl.
   Tempo-Schätzungen in `TEMPO` (`js/exercises.js`), eigene Werte in `db.tempo` (1–8 s); Vorlauf `db.setup` nur vor Sätzen ohne Pause davor.
   Tempo stellt man **bei der Übung** ein (Übungen › Übung › Tempo, `tempoField`), nicht in den Einstellungen (Wunsch 2026-11-22);
   *Einstellungen › Vorlauf für den Autopilot* enthält nur noch den Vorlauf und „Alle auf Schätzung zurücksetzen“.
@@ -147,7 +185,6 @@ Statische PWA (Vanilla JS, kein Build), primär fürs iPhone, gehostet auf GitHu
   - Startpose: Bankdrücken (beide), Floor Press, Hollow-Brustpresse, Thruster und Sumo-Sprung beginnen unten, der Text oben.
   - Nur eine Seite gezeigt: Schattenboxen, Schultertippen, Renegade Row, Plank Pull-Through (`alt: true` prüfen).
   - Abgeschnittene Arme im Bild: Sprungkniebeuge, einbeinige Sprünge (`view` vergrößern).
-- **Meldung „Gespeichert …“ verdeckt kurz „Dehnen starten“** (gefunden 2026-11-24): Toast liegt nach dem Training über dem Overlay „Passende Dehnungen?“.
 - **Native App für iPhone, danach Android** (Wunsch 2026-11-19, Konzept vom Besitzer bestätigt 2026-11-24, noch nicht gebaut):
   - **Prinzip:** Capacitor-Hülle, kein Neuschreiben in Swift/Kotlin. Eine Codebasis für Web, iOS und Android, gemeinsam weiterentwickelt.
     Die Web-App auf GitHub Pages bleibt (Teilen im privaten Umfeld) und verhält sich gleich. Entwicklung auf Branch `ios-app`.

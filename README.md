@@ -8,7 +8,7 @@ Trainingspläne mit Timer und Ton, Verlauf mit Fortschrittsdiagramm. Kein Build-
 
 ## Struktur
 - `js/exercises.js` – Übungskatalog + Gerätedefinition. Neue Übung = neuer Eintrag.
-- `js/figure.js` – Strichfiguren: Posen aus Gelenkwinkeln (0° = oben, 90° = vorn) oder IK-Zielen für Hände `w` / Füße `a`.
+- `js/figure.js` – Figuren mit Körperformen (Duoton): Posen aus Gelenkwinkeln (0° = oben, 90° = vorn) oder IK-Zielen für Hände `w` / Füße `a`.
 - `js/app.js` – Ansichten, Router (`#/…`), Training, Verlauf, Diagramm.
 - `js/timer.js` – zeitstempelbasierter Timer, WebAudio-Töne.
 - `js/version.js` – Versionsnummer (App + Cache-Name).

@@ -1,5 +1,7 @@
 // Plan-Struktur mit Supersets + Drag & Drop für den Plan-Editor.
-// Item-Typen: { type:'ex' } | { type:'rest', dur } | { type:'group', rounds, rest, items:[ex…] }
+// Item-Typen: { type:'ex' } | { type:'iv', name, on, off, reps, sets, rest } | { type:'rest', dur } | { type:'group', rounds, rest, items:[ex|iv…] }
+// Intervall-Abschnitt (iv): reps × (on s Belastung, off s Pause), sets Sätze mit rest s Satzpause – sets/rest wie bei Übungen,
+// damit Zirkel (Gruppe) und Auflösen dieselbe Logik nutzen.
 // In einem Superset gibt es keine Pause zwischen den Übungen; Pause (rest) folgt nach jeder Runde.
 
 // ── Modell ────────────────────────────────────────────────
@@ -37,7 +39,7 @@ export function flatten(items) {
   const out = [];
   let letter = 0;
   for (const it of items) {
-    if (it.type === 'ex') out.push({ it, group: null });
+    if (it.type === 'ex' || it.type === 'iv') out.push({ it, group: null });
     else if (it.type === 'group') {
       const L = 'ABCDEFGHIJ'[letter++];
       it.items.forEach((m, i) => out.push({ it: m, group: it, label: `${L}${i + 1}` }));

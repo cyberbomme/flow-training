@@ -10,6 +10,9 @@ const ss = (rounds, rest, ...items) => ({ type: 'group', rounds, rest, items });
 const rest = (dur) => ({ type: 'rest', dur });
 // Dehnung: Haltezeit in s (je Seite), Durchgänge
 const st = (exId, dur = 30, sets = 1) => ({ type: 'ex', exId, sets, mode: 'time', reps: 1, dur, weight: null, rest: 0 });
+// Intervall-Abschnitt: reps × (on s Belastung, off s Pause), sets Sätze mit rest s Satzpause. In einem Zirkel (zk) zählen dessen Runden.
+const iv = (name, on, off = 0, reps = 1, sets = 1, restS = 0, note = '') => ({ type: 'iv', name, on, off, reps, sets, rest: restS, note });
+const zk = (rounds, restS, ...items) => ({ type: 'group', rounds, rest: restS, items });
 
 export const TEMPLATES = [
   {
@@ -256,5 +259,33 @@ export const TEMPLATES = [
     note: 'Zweiter Teil des Videos „Yoga Ganzkörper Flow für Kraft, Energie und Beweglichkeit“ von Mady Morrison: Dehnungen und Endentspannung. Allein oder nach „Yoga Flow Kraft“.',
     items: [st('katze-kuh-sitz', 45), st('herabschauender-hund', 45), st('bauchlage-drehung', 45), st('kindhaltung', 45), st('kopf-knie', 45),
       st('schulterbruecke', 45), st('drehung-liegend-einbein', 30), st('knie-zur-brust', 20), st('endentspannung', 120)],
+  },
+  // ── Intervalle (Wunsch 2026-12-18): Abläufe für Übungen ohne Anleitung – die App gibt nur Takt und Töne vor ──
+  {
+    id: 'tpl-iv-tabata', name: 'Tabata Ganzkörper', kind: 'timer',
+    note: 'Vier Tabata-Blöcke: je 8 × 20 s Vollgas, 10 s Pause, danach eine Minute durchatmen. Übungen frei wählbar – die Namen sind nur ein Vorschlag.',
+    items: [iv('Sprungkniebeugen', 20, 10, 8), rest(60), iv('Bergsteiger', 20, 10, 8), rest(60), iv('Liegestütz', 20, 10, 8), rest(60), iv('Hampelmann', 20, 10, 8)],
+  },
+  {
+    id: 'tpl-iv-hiit', name: 'HIIT 40/20 Zirkel', kind: 'timer',
+    note: 'Fünf Übungen je 40 s, dazwischen 20 s Wechsel, drei Runden mit einer Minute Pause. Tempo so wählen, dass die Technik sauber bleibt.',
+    items: [zk(3, 60, iv('Burpees', 40, 20), iv('Bergsteiger', 40, 20), iv('Ausfallschrittsprünge', 40, 20), iv('Schultertippen im Stütz', 40, 20), iv('Hampelmann', 40, 20))],
+  },
+  {
+    id: 'tpl-iv-repeaters', name: 'Hangboard Repeaters', kind: 'timer', equip: ['hangboard'],
+    note: 'Klassische Repeaters: 7 s hängen, 3 s lösen, sechsmal, dann 3 Minuten Pause. Nur mit aufgewärmten Fingern und ohne Schmerzen – Leiste und Griff so wählen, dass der letzte Hang gerade noch sauber gelingt.',
+    items: [iv('Halbcrimp, offene Hand', 7, 3, 6, 3, 180, 'Leiste, auf der du gut 10 s hängen kannst.'), rest(180), iv('Aufgestellt (Halbcrimp)', 7, 3, 6, 3, 180, 'Daumen nicht einhaken.')],
+  },
+  {
+    id: 'tpl-iv-maxhangs', name: 'Hangboard Max Hangs', kind: 'timer', equip: ['hangboard'],
+    note: '10 s hängen mit hoher Last (Zusatzgewicht oder kleine Leiste), 3 Minuten Pause, fünf Sätze. Für Erfahrene nach gründlichem Aufwärmen; bei Schmerzen in Fingern oder Ellbogen aufhören.',
+    items: [iv('Hang 10 s', 10, 0, 1, 5, 180, 'Schultern aktiv, Arme fast gestreckt.')],
+  },
+  {
+    id: 'tpl-iv-sonnengruss', name: 'Yoga Flow Sonnengruß A', kind: 'timer',
+    note: 'Fünf Runden Sonnengruß im Atemtakt: jede Haltung ein Atemzug, im herabschauenden Hund fünf. Der Ton sagt dir, wann es weitergeht.',
+    items: [zk(5, 0, iv('Berghaltung, einatmen', 5), iv('Arme heben', 5), iv('Vorbeuge, ausatmen', 5), iv('Halbe Vorbeuge, einatmen', 5),
+      iv('Planke, ausatmen', 5), iv('Chaturanga', 5), iv('Heraufschauender Hund, einatmen', 5), iv('Herabschauender Hund, 5 Atemzüge', 25),
+      iv('Nach vorn kommen, Vorbeuge', 5), iv('Arme heben, zurück in die Berghaltung', 5))],
   },
 ];

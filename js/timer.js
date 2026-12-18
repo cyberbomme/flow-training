@@ -52,6 +52,7 @@ function play(kind) {
   if (kind === 'tick') tone(880, 0, 0.12);
   else if (kind === 'end') { tone(1320, 0, 0.18); tone(1320, 0.22, 0.18); tone(1760, 0.44, 0.5, 0.45); }
   else if (kind === 'start') tone(660, 0, 0.15);
+  else if (kind === 'stop') tone(440, 0, 0.22); // Ende einer kurzen Belastung im Intervall
 }
 
 // Timer-Zustand ist ein schlichtes Objekt, damit es im Trainingszustand mitgespeichert werden kann:

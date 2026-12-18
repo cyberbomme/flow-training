@@ -156,19 +156,24 @@ svg .fill { fill: currentColor; stroke: none; }
 
 /* ── Figuren ─────────────────────────────────── */
 .fig { width: 100%; height: 100%; display: block; }
-.fig-body { stroke: var(--color-text); stroke-width: 3.2; vector-effect: none; }
-.fig-body .fig-far { opacity: .35; }
-.fig-head { fill: var(--fig-bg, var(--color-surface)); }
-.fig-ghost { stroke: var(--fig-ghost); stroke-width: 3.2; vector-effect: none; }
-.fig-ground { stroke: var(--color-line); stroke-width: 1.5; }
+/* Körperformen (Duoton): nahe Seite forest, ferne Seite abgemischt; naher Arm mit Rand in Hintergrundfarbe */
+.fig { --fig-ink: var(--color-forest); --fig-ink-far: color-mix(in srgb, var(--color-forest) 45%, var(--fig-bg, var(--color-surface)));
+  --fig-ink-ghost: color-mix(in srgb, var(--color-forest) 22%, var(--fig-bg, var(--color-surface))); }
+.fig-body *, .fig-ghost * { stroke: none; }
+.fig-body .o * { fill: none; }
+.fig-body .f * { fill: var(--fig-ink); }
+.fig-body .fig-far .f * { fill: var(--fig-ink-far); }
+.fig-body .fig-arm .o * { fill: var(--fig-bg, var(--color-surface)); stroke: var(--fig-bg, var(--color-surface)); stroke-width: 1.4; }
+.fig-ghost * { fill: var(--fig-ink-ghost); }
+.fig-shadow { fill: var(--fig-ink); stroke: none; fill-opacity: .14; }
 .fig-cam { fill: var(--color-text-muted); stroke: none; font: 500 5px var(--font-body, sans-serif); text-anchor: middle; }
 .equip { stroke: var(--fig-equip); stroke-width: 2.4; fill: none; }
 .equip rect { fill: var(--fig-equip); stroke: none; }
 .prop circle { fill: var(--fig-prop); stroke: var(--fig-bg, var(--color-surface)); stroke-width: 1.2; }
 .prop .prop-hub { fill: var(--fig-bg, var(--color-surface)); stroke: none; }
 .prop .prop-line { stroke: var(--fig-prop); stroke-width: 1.6; }
-.prop-ghost circle { fill: var(--fig-ghost); stroke: none; }
-.prop-ghost .prop-line { stroke: var(--fig-ghost); }
+.prop-ghost circle { fill: var(--fig-ink-ghost); stroke: none; }
+.prop-ghost .prop-line { stroke: var(--fig-ink-ghost); }
 .prop-band { stroke: var(--fig-prop); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
 .prop-anchor { fill: var(--fig-equip); stroke: none; }
 
@@ -363,6 +368,9 @@ body:has(#resume:not([hidden])) main { padding-bottom: 72px; }
   background: var(--color-text); color: var(--color-bg); padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* Über einem Fenster oben, damit es keine Knöpfe verdeckt */
+#toast.top { bottom: auto; top: calc(env(safe-area-inset-top) + 16px); transform: translate(-50%, -20px); }
+#toast.top.show { transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
@@ -566,3 +574,43 @@ body:has(.actionbar) #resume { bottom: calc(var(--tabbar-h) + env(safe-area-inse
 .stretch-opts { margin-top: 12px; display: grid; gap: 4px; }
 .stretch-opts.off { opacity: .45; pointer-events: none; }
 .stretch-opts .seg3 { margin-top: 8px; }
+
+/* ── Intervalle, Aufwärmen, Start (2026-12-18) ─────────────────────
+   Dritte Farbe: Waldgrün hell (aus --color-forest gemischt, in allen Designs hell und dunkel passend).
+   Rosé = Dehnen, Salbei = Kraft, Waldgrün hell = Intervalle. */
+:root { --iv-bg: color-mix(in srgb, var(--color-forest) 16%, var(--color-surface)); }
+.ic-circle.iv { --fig-bg: var(--iv-bg); color: var(--color-forest); }
+.ic-circle.iv > svg { stroke-width: 1.8; }
+.plan-ic.iv { color: var(--color-forest); }
+.fig-tr.iv { --fig-bg: var(--iv-bg); }
+.fig-tr.iv.rose { --fig-bg: var(--color-peach); }
+.fig-tr.iv .fig-ring .ring { stroke: var(--color-forest); }
+.fig-tr.iv.rose .fig-ring .ring { stroke: var(--color-rose-dark); }
+.iv-big { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(64px, 26vw, 112px)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-forest); }
+.fig-tr.iv.rose .iv-big { color: var(--color-rose-ink); }
+.tr-set .tag-l { font-size: 11px; padding: 2px 6px; margin-right: 2px; }
+/* Autopilot im Trainingskopf */
+.auto-btn.on { background: var(--color-forest); color: var(--color-on-forest); }
+/* Optionen im Plan (Aufwärmen) */
+.opt-box { margin: 0 0 12px; }
+.opt-box .li { cursor: pointer; }
+.plan-equip { margin-top: 4px; }
+.text-field { width: 100%; min-height: 48px; border: 1px solid var(--color-line); border-radius: var(--r-card); background: var(--color-bg); color: var(--color-text); padding: 10px 14px; font: 400 16px var(--font-body); }
+.text-field:focus { outline: 2px solid var(--color-forest); outline-offset: 0; }
+/* Start-Fenster */
+.start-sheet { text-align: left; max-height: 90vh; overflow: auto; overscroll-behavior: contain; }
+.start-sheet .tpl-top small, .stretch-sheet .tpl-top small { display: block; margin-top: 4px; }
+.start-sheet .listbox .li small { display: block; }
+.stretch-sheet { max-height: 90vh; overflow: auto; overscroll-behavior: contain; }
+/* Kleine Figurenliste (Vorschau Aufwärmen/Dehnen): Figur antippen = Anleitung */
+.ex-mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; text-align: left; }
+.ex-mini-row { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; line-height: 1.3; }
+.ex-mini-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tpl-rows .li .info-tap, .tpl-rows .li > .ic-circle { flex: none; }
+.tpl-rows .li > span small { display: block; }
+/* Ausrüstung fehlt */
+.lrow.unavail .lrow-main { opacity: .55; }
+.needs { color: var(--color-rose-ink); }
+.queue { margin: 0 0 12px; }
+.queue .lrow { box-shadow: inset 0 0 0 2px var(--color-peach); }
+.warm-opts { margin-top: 0; }

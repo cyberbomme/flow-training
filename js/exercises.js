@@ -10,6 +10,7 @@ export const EQUIPMENT = [
   { id: 'trx', name: 'Schlingentrainer' },
   { id: 'rope', name: 'Battle Rope' },
   { id: 'ruder', name: 'Rudergerät' },
+  { id: 'hangboard', name: 'Hangboard' },
 ];
 
 const STAND = { hp: [50, 50], tr: 0, th: 180, sh: 180, ua: 180, fa: 180 };
