@@ -472,7 +472,6 @@ const catText = (name, label) => label && !name.toLowerCase().includes(label.toL
 const PLAN_FILTERS = [['alle', 'Alle'], ['kraft', 'Kraft'], ['dehnen', 'Dehnen'], ['intervall', 'Intervalle']];
 const planFilter = () => db.planFilter || 'alle';
 const matchesFilter = (p) => planFilter() === 'alle' || kindOf(p) === planFilter();
-const FILTER_IC = { dehnen: () => icon.stretch, intervall: () => icon.timer };
 // Ausrüstung fehlt: Zeile gedimmt, Unterzeile nennt, was fehlt
 const needsText = (p) => { const m = missingEquip(p); return m.length ? `<span class="needs">Braucht ${m.map(equipName).join(', ')}</span> · ` : ''; };
 const equipMore = (hidden, what) => hidden
@@ -484,8 +483,10 @@ function viewPlans() {
   const f = planFilter(), all = db.plans.filter(matchesFilter);
   const plans = showAllEquip ? all : all.filter(hasEquip), hidden = all.length - plans.length;
   // Ablauf (Wunsch 2026-12-18): Ausrüstung anpassen → Plan aus der gefilterten Liste wählen → starten
-  const chips = `<div class="chips scroll plan-filter" role="group" aria-label="Pläne filtern">${equipChip()}${PLAN_FILTERS.map(([k, l]) =>
-    `<button class="chip ${f === k ? 'on' : ''}" data-act="plan-filter" data-f="${k}" aria-pressed="${f === k}">${FILTER_IC[k]?.() || ''}${l}</button>`).join('')}</div>`;
+  // Art als Schieber wie im Katalog (Wunsch 2026-12-18), Ausrüstung darunter
+  const chips = `<div class="seg kind-seg plan-seg" role="radiogroup" aria-label="Pläne filtern">${PLAN_FILTERS.map(([k, l]) =>
+    `<button class="${f === k ? 'on' : ''}" data-act="plan-filter" data-f="${k}" role="radio" aria-checked="${f === k}">${l}</button>`).join('')}</div>
+    <div class="chips plan-filter">${equipChip()}</div>`;
   const EMPTY = {
     dehnen: ['Noch kein eigener Dehnplan. Nach jedem Krafttraining bekommst du passende Dehnungen trotzdem angeboten.', 'Dehnplan anlegen'],
     intervall: ['Noch kein Intervallplan. Für Hangboard, HIIT oder Yoga-Flows: die App gibt Takt und Töne vor, die Übung machst du frei.', 'Intervallplan anlegen'],

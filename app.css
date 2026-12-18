@@ -614,3 +614,5 @@ body:has(.actionbar) #resume { bottom: calc(var(--tabbar-h) + env(safe-area-inse
 .queue { margin: 0 0 12px; }
 .queue .lrow { box-shadow: inset 0 0 0 2px var(--color-peach); }
 .warm-opts { margin-top: 0; }
+.plan-seg { --n: 4; }
+.plan-seg button { padding: 8px 4px; }

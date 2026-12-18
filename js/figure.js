@@ -123,19 +123,27 @@ function blob(ps) {
 }
 const layer = (cls, inner) => (inner ? `<g class="fig-${cls}"><g class="o">${inner}</g><g class="f">${inner}</g></g>` : '');
 const armVol = (n, e, w) => cap(n, e, 2.7, 2.0) + cap(e, w, 1.95, 1.45) + C(w, 1.9);
-const legVol = (hp, k, a, f) => cap(hp, k, 4.3, 2.9) + cap(k, a, 2.9, 1.7) + (f ? cap(a, f, 1.7, 1.25) : '');
+const legVol = (hp, k, a, f) => cap(hp, k, 4.7, 2.9) + cap(k, a, 2.9, 1.7) + (f ? cap(a, f, 1.7, 1.25) : '');
 
 function bodySVG(J, ghost) {
   const v = sub(J.n, J.hp), len = Math.hypot(v[0], v[1]) || 1, u = [v[0] / len, v[1] / len], fr = [-u[1], u[0]]; // fr = Bauchseite
   const at = (t, side) => add(add(J.hp, [v[0] * t, v[1] * t]), [fr[0] * side, fr[1] * side]);
-  // vorn: Bauch, Taille, Brust · hinten: Schulterblatt, Rücken, Gesäß
-  const torso = blob([at(-0.08, 1.5), at(0.05, 4.6), at(0.42, 4.0), at(0.72, 5.4), at(1.04, 3.6), at(1.1, -1), at(0.96, -4.6), at(0.55, -3.9), at(0.2, -5.0), at(-0.06, -4.4)]);
+  // Weibliche Silhouette – vorn: Unterbauch, Taille, Brust · hinten: Schulterblatt, Hohlkreuz/Taille, Gesäß
+  const torso = blob([
+    at(-0.1, 2.4), at(0.1, 3.7), at(0.32, 3.2), at(0.47, 3.0), at(0.6, 3.8), at(0.69, 6.3), at(0.8, 5.4), at(0.97, 3.6), at(1.1, 0.6),
+    at(1.0, -4.2), at(0.78, -4.1), at(0.52, -2.9), at(0.3, -4.4), at(0.1, -5.0), at(-0.08, -3.6)]);
+  // Gesäß als eigene Rundung hinter dem Hüftgelenk, zwischen Rumpf und Oberschenkel – folgt der Hüftbeugung
+  const glute = (k) => {
+    const mid = norm(add(norm(sub(k, J.hp)), [-u[0], -u[1]]));
+    const c = add(J.hp, [mid[0] * 1.6 - fr[0] * 2.1, mid[1] * 1.6 - fr[1] * 2.1]);
+    return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="5.4" ry="4.3" transform="rotate(${f1(angOf([0, 0], mid) - 90)} ${f1(c[0])} ${f1(c[1])})"/>`;
+  };
   const hu = norm(sub(J.h, J.n)), hf = [-hu[1], hu[0]];
   const head = cap(J.n, lerpPt(J.n, J.h, 0.6), 2.3, 2.1) +
     `<ellipse cx="${f1(J.h[0])}" cy="${f1(J.h[1])}" rx="5.4" ry="6.2" transform="rotate(${f1(angOf(J.n, J.h))} ${f1(J.h[0])} ${f1(J.h[1])})"/>` +
     C(add(J.h, [hu[0] * 2.6 - hf[0] * 5.6, hu[1] * 2.6 - hf[1] * 5.6]), 2.7); // Dutt
   const far = legVol(J.hp, J.k2, J.a2, J.f2) + armVol(J.n, J.e2, J.w2);
-  const near = legVol(J.hp, J.k, J.a, J.f) + torso + head;
+  const near = legVol(J.hp, J.k, J.a, J.f) + glute(J.k) + torso + head;
   if (ghost) return `<g class="fig-ghost">${far + near + armVol(J.n, J.e, J.w)}</g>`;
   return `<g class="fig-body">${layer('far', far) + layer('near', near) + layer('arm', armVol(J.n, J.e, J.w))}</g>`;
 }
@@ -187,7 +195,7 @@ function wideSVG(ex, J, ghost) {
   if (flat) {
     const across = (l, r) => { const d = norm(sub(r, l)); return [d[1], -d[0]]; }; // rechtwinklig zur Schulterlinie, nach vorn
     const fs = across(J.sL, J.sR), fp = across(J.pL, J.pR), fn = J.nose != null ? dir(J.nose, 1) : fs;
-    const hips = section(J.pL, J.pR, fp, 4.2, 5, 2.4);
+    const hips = section(J.pL, J.pR, fp, 4.2, 5.4, 3.4);
     const torso = section(J.sL, J.sR, fs, 4.6, 5.4, 2.2);
     const head = C(J.h, 5.4) + C(add(J.h, [fn[0] * 5.2, fn[1] * 5.2]), 1.6) + C(add(J.h, [-fn[0] * 5.4, -fn[1] * 5.4]), 2.6); // Nase vorn, Dutt hinten
     if (ghost) return `<g class="fig-ghost">${hips + legs + torso + arms + head}</g>`;
@@ -196,8 +204,9 @@ function wideSVG(ex, J, ghost) {
   let torso = '';
   if (J.pL && J.pR) {
     const wL = lerpPt(J.sL, J.pL, 0.6), wR = lerpPt(J.sR, J.pR, 0.6);
-    torso = blob([J.sL, J.sR, add(J.sR, [1.2, 3]), [wR[0] - 1, wR[1]], [J.pR[0] + 2, J.pR[1]], [J.pR[0] + 1, J.pR[1] + 3],
-      [J.pL[0] - 1, J.pL[1] + 3], [J.pL[0] - 2, J.pL[1]], [wL[0] + 1, wL[1]], add(J.sL, [-1.2, 3])]);
+    // Sanduhr: schmale Taille, breitere Hüfte
+    torso = blob([J.sL, J.sR, add(J.sR, [1.2, 3]), [wR[0] - 1.9, wR[1]], [J.pR[0] + 3.4, J.pR[1] - 1], [J.pR[0] + 2.4, J.pR[1] + 3.5],
+      [J.pL[0] - 2.4, J.pL[1] + 3.5], [J.pL[0] - 3.4, J.pL[1] - 1], [wL[0] + 1.9, wL[1]], add(J.sL, [-1.2, 3])]);
   } else if (J.sL && J.sR) torso = cap(J.sL, J.sR, 3.4, 3.4);
   const nose = J.nose == null ? '' : C(add(J.h, dir(J.nose, L.head - 0.4)), 1.8);
   // Liegend von oben: kräftigerer Hals, etwas größerer Kopf (Abstand Kopf–Schultern ist in den Posen großzügig)
